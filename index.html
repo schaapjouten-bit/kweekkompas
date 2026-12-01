@@ -18,12 +18,12 @@
       }
     }());
   </script>
-  <link rel="stylesheet" href="styles.css?v=20" charset="utf-8">
+  <link rel="stylesheet" href="styles.css?v=23" charset="utf-8">
   <link rel="stylesheet" href="calendar.css?v=7e3" charset="utf-8">
   <link rel="stylesheet" href="planner.css?v=3.3" charset="utf-8">
   <link rel="stylesheet" href="onboarding.css?v=7d" charset="utf-8">
-  <link rel="stylesheet" href="wishlist.css?v=7e4" charset="utf-8">
-  <link rel="stylesheet" href="services.css?v=7" charset="utf-8">
+  <link rel="stylesheet" href="wishlist.css?v=7e5" charset="utf-8">
+  <link rel="stylesheet" href="services.css?v=8" charset="utf-8">
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 </head>
 <body>
@@ -355,21 +355,72 @@
             </div>
           </header>
 
-          <div id="wishlist-controls" class="wishlist-controls">
-            <label class="wishlist-search-box">
-              <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.3" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="m15.5 15.5 4.2 4.2" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.7"/></svg>
-              <input id="wishlist-search-input" type="search" aria-label="Zoek in je verlanglijst" placeholder="Zoek naam, notitie of link" autocomplete="off">
-            </label>
-            <div class="wishlist-filters" role="group" aria-label="Filter verlanglijst">
-              <button class="filter-chip active" type="button" data-wish-filter="all" aria-pressed="true">Alles</button>
-              <button class="filter-chip" type="button" data-wish-filter="seed" aria-pressed="false">Zaden</button>
-              <button class="filter-chip" type="button" data-wish-filter="item" aria-pressed="false">Spullen</button>
-            </div>
+          <section class="wishlist-new-card" aria-labelledby="wishlist-new-heading">
+            <h2 id="wishlist-new-heading">Nieuwe wens</h2>
             <div id="wishlist-fast-add" class="wishlist-fast-add-container">
-              <label class="sr-only" for="wishlist-quick-input">Naam van zaad, plant of item</label>
-              <input type="text" id="wishlist-quick-input" placeholder="Voeg een zaad of item toe..." autocomplete="off">
-              <button id="btn-add-wish-quick" class="btn-primary" type="button">Toevoegen</button>
+              <label class="sr-only" for="wishlist-quick-input">Naam van een zaad of tuinspul</label>
+              <input type="text" id="wishlist-quick-input" placeholder="Naam van een zaad of tuinspul" autocomplete="off">
+              <button id="btn-add-wish-quick" class="btn-primary wishlist-quick-submit" type="button">+ Toevoegen</button>
             </div>
+            <svg class="wishlist-botanical-art" viewBox="0 0 210 150" aria-hidden="true">
+              <!-- Hoofdstengel & zijstengels -->
+              <path d="M124 150 C123 114, 118 82, 108 48" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round"/>
+              <path d="M122 104 C138 92, 152 78, 162 62" fill="none" stroke="currentColor" stroke-width="1.15" stroke-linecap="round"/>
+              <path d="M123 138 C100 124, 80 112, 58 104" fill="none" stroke="currentColor" stroke-width="1.15" stroke-linecap="round"/>
+              <path d="M124 134 C144 124, 166 116, 186 112" fill="none" stroke="currentColor" stroke-width="1.15" stroke-linecap="round"/>
+
+              <!-- Groot bloemscherm bovenaan -->
+              <g fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round">
+                <path d="M108 48 C92 38, 76 32, 62 28"/>
+                <path d="M108 48 C96 32, 86 22, 76 16"/>
+                <path d="M108 48 C104 30, 98 18, 94 10"/>
+                <path d="M108 48 C112 30, 114 18, 114 9"/>
+                <path d="M108 48 C118 32, 126 22, 134 14"/>
+                <path d="M108 48 C124 36, 138 30, 152 26"/>
+                <path d="M108 48 C126 42, 142 40, 156 42"/>
+              </g>
+              <!-- Kleine bloempjes/schermpjes op het hoofdscherm -->
+              <g fill="none" stroke="currentColor" stroke-width="0.95">
+                <circle cx="59" cy="27" r="2.2"/><circle cx="64" cy="24" r="1.6"/><circle cx="63" cy="31" r="1.5"/>
+                <circle cx="74" cy="15" r="2.3"/><circle cx="79" cy="13" r="1.7"/><circle cx="71" cy="19" r="1.5"/>
+                <circle cx="93" cy="9" r="2.4"/><circle cx="98" cy="11" r="1.7"/><circle cx="89" cy="12" r="1.6"/>
+                <circle cx="114" cy="8" r="2.4"/><circle cx="119" cy="10" r="1.7"/><circle cx="109" cy="11" r="1.6"/>
+                <circle cx="135" cy="13" r="2.3"/><circle cx="139" cy="16" r="1.6"/><circle cx="131" cy="17" r="1.5"/>
+                <circle cx="154" cy="26" r="2.2"/><circle cx="158" cy="29" r="1.6"/><circle cx="150" cy="29" r="1.5"/>
+                <circle cx="159" cy="42" r="2.1"/><circle cx="162" cy="45" r="1.5"/><circle cx="155" cy="45" r="1.5"/>
+              </g>
+
+              <!-- Tweede kleiner bloemscherm rechts -->
+              <g fill="none" stroke="currentColor" stroke-width="0.95" stroke-linecap="round">
+                <path d="M162 62 C154 54, 148 48, 144 42"/>
+                <path d="M162 62 C162 52, 162 44, 162 38"/>
+                <path d="M162 62 C170 54, 178 48, 184 44"/>
+                <path d="M162 62 C174 58, 184 58, 192 58"/>
+              </g>
+              <g fill="none" stroke="currentColor" stroke-width="0.9">
+                <circle cx="143" cy="41" r="1.9"/><circle cx="147" cy="39" r="1.4"/>
+                <circle cx="162" cy="36" r="2"/><circle cx="166" cy="39" r="1.4"/>
+                <circle cx="186" cy="43" r="1.9"/><circle cx="189" cy="46" r="1.4"/>
+                <circle cx="194" cy="58" r="1.8"/><circle cx="191" cy="61" r="1.3"/>
+              </g>
+
+              <!-- Slanke spitse blaadjes links en rechts onderaan -->
+              <g fill="none" stroke="currentColor" stroke-width="1.05" stroke-linejoin="round">
+                <path d="M102 126 C92 114, 78 106, 62 104 C74 114, 88 122, 102 126 Z"/>
+                <path d="M84 115 C70 102, 56 96, 40 94 C52 104, 68 112, 84 115 Z"/>
+                <path d="M92 128 C78 126, 62 128, 48 134 C64 136, 78 134, 92 128 Z"/>
+                <path d="M142 126 C154 116, 168 110, 184 108 C170 118, 156 124, 142 126 Z"/>
+                <path d="M158 118 C172 106, 184 98, 198 94 C188 106, 174 114, 158 118 Z"/>
+                <path d="M148 132 C164 130, 178 132, 192 138 C176 140, 162 138, 148 132 Z"/>
+                <path d="M122 86 C108 76, 94 72, 78 72 C92 80, 106 86, 122 86 Z"/>
+              </g>
+            </svg>
+          </section>
+
+          <div class="wishlist-filters" role="group" aria-label="Filter verlanglijst">
+            <button class="filter-chip active" type="button" data-wish-filter="all" aria-pressed="true">Alles</button>
+            <button class="filter-chip" type="button" data-wish-filter="seed" aria-pressed="false">Zaden</button>
+            <button class="filter-chip" type="button" data-wish-filter="item" aria-pressed="false">Spullen</button>
           </div>
 
           <div id="wishlist-empty-state" class="wishlist-empty-state hidden">
@@ -407,25 +458,53 @@
             <button type="button" class="seed-summary-card" data-seed-summary="season" aria-pressed="false" aria-controls="seed-grid"><span class="seed-summary-label">Deze maand zaaien</span><strong id="seed-summary-season">0</strong></button>
           </div>
 
-          <div class="seed-filter-row">
-            <div class="seed-filter-options">
-              <div class="category-filters seed-filter-chips" id="category-filters" aria-label="Filter je zaden">
-                <button class="filter-chip active" data-filter="Alles" type="button">Alle zaden</button>
-                <button class="filter-chip" data-filter="Groente" type="button">Groente</button>
-                <button class="filter-chip" data-filter="Fruit" type="button">Fruit</button>
-                <button class="filter-chip" data-filter="Kruid" type="button">Kruid</button>
-                <button class="filter-chip" data-filter="Bloem" type="button">Bloem</button>
-                <button class="filter-chip" data-filter="Bloembol" type="button">Bloembol</button>
-                <button class="filter-chip" data-filter="Boom" type="button">Boom</button>
-                <button class="filter-chip" data-filter="Struik" type="button">Struik</button>
-                <button class="filter-chip" data-filter="Sierplant" type="button">Sierplant</button>
+          <div class="seed-filter-row" role="region" aria-label="Filter en sorteer zaden">
+            <div class="seed-filter-selects">
+              <div class="seed-filter-field">
+                <label class="seed-filter-label" for="category-filters">Categorie</label>
+                <div class="seed-select-wrap">
+                  <select id="category-filters" class="seed-filter-select" aria-label="Filter op categorie">
+                    <option value="Alles">Alle zaden</option>
+                    <option value="Groente">Groente</option>
+                    <option value="Fruit">Fruit</option>
+                    <option value="Kruid">Kruid</option>
+                    <option value="Bloem">Bloem</option>
+                    <option value="Bloembol">Bloembol</option>
+                    <option value="Boom">Boom</option>
+                    <option value="Struik">Struik</option>
+                    <option value="Sierplant">Sierplant</option>
+                  </select>
+                  <svg class="seed-select-chevron" viewBox="0 0 20 20" aria-hidden="true"><path d="m6 8 4 4 4-4" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6"/></svg>
+                </div>
               </div>
-              <div class="category-filters seed-filter-chips" id="seed-group-filters" role="group" aria-label="Filter op groep"></div>
+              <div class="seed-filter-field">
+                <label class="seed-filter-label" for="seed-group-filters">Groep</label>
+                <div class="seed-select-wrap">
+                  <select id="seed-group-filters" class="seed-filter-select" aria-label="Filter op groep">
+                    <option value="">Alle groepen</option>
+                  </select>
+                  <svg class="seed-select-chevron" viewBox="0 0 20 20" aria-hidden="true"><path d="m6 8 4 4 4-4" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6"/></svg>
+                </div>
+              </div>
             </div>
             <div class="seed-filter-actions">
-              <button id="btn-latest-seeds" class="btn-secondary seed-scan-button" type="button" aria-pressed="false" aria-controls="seed-grid" title="Toon laatst toegevoegde planten eerst">Laatst toegevoegd</button>
-              <button id="btn-review-seed-groups" class="btn-secondary seed-scan-button" type="button" aria-haspopup="dialog">Groepen indelen</button>
-              <button id="btn-add-zaden-top" class="btn-primary seed-add-button" type="button">Toevoegen</button>
+              <div class="seed-sort-control">
+                <svg class="seed-sort-icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M7 4v12m0 0-2.5-2.5M7 16l2.5-2.5M13 16V4m0 0-2.5 2.5M13 4l2.5 2.5" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/></svg>
+                <select id="seed-sort-select" class="seed-sort-select" aria-label="Sorteer zaden">
+                  <option value="latest" selected>Laatst toegevoegd</option>
+                  <option value="name-asc">Naam A–Z</option>
+                  <option value="name-desc">Naam Z–A</option>
+                </select>
+                <svg class="seed-select-chevron" viewBox="0 0 20 20" aria-hidden="true"><path d="m6 8 4 4 4-4" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6"/></svg>
+              </div>
+              <button id="btn-review-seed-groups" class="btn-secondary seed-toolbar-secondary" type="button" aria-haspopup="dialog">
+                <svg class="seed-btn-icon" viewBox="0 0 20 20" aria-hidden="true"><rect x="3" y="3" width="5.5" height="5.5" rx="1.2" fill="none" stroke="currentColor" stroke-width="1.5"/><rect x="11.5" y="3" width="5.5" height="5.5" rx="1.2" fill="none" stroke="currentColor" stroke-width="1.5"/><rect x="3" y="11.5" width="5.5" height="5.5" rx="1.2" fill="none" stroke="currentColor" stroke-width="1.5"/><rect x="11.5" y="11.5" width="5.5" height="5.5" rx="1.2" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
+                <span>Groepen indelen</span>
+              </button>
+              <button id="btn-add-zaden-top" class="btn-primary seed-add-button seed-toolbar-primary" type="button">
+                <svg class="seed-btn-icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 4.5v11M4.5 10h11" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.8"/></svg>
+                <span>Zaad toevoegen</span>
+              </button>
             </div>
           </div>
         </div>
@@ -447,11 +526,15 @@
             <h3 class="form-section-header">🏷️ Naam & Basis</h3>
             <div class="form-group" style="margin-bottom: 20px;">
               <input type="text" id="naam" required placeholder="Bijv. Tomaat Moneymaker">
-              <label class="photo-scientific-label" for="scientific-name">Wetenschappelijke naam (optioneel)</label>
+              <div class="scientific-name-label-row">
+                <label class="photo-scientific-label" for="scientific-name">Wetenschappelijke naam (optioneel)</label>
+                <button type="button" id="btn-ask-scientific-name" class="btn-helper-link btn-scientific-ai" title="Vraag alleen de botanische naam op met AI">Vraag AI</button>
+              </div>
               <input type="text" id="scientific-name" maxlength="120" placeholder="Bijv. Solanum lycopersicum">
+              <p id="scientific-name-status" class="scientific-name-status hidden" role="status" aria-live="polite"></p>
               <div style="display: flex; gap: 10px; flex-wrap: wrap; align-items: center;">
-                  <button type="button" id="btn-auto-fill-info" class="btn-helper-link" style="margin-top: 6px; color: var(--primary-color);">✨ Vul info aan met AI</button>
-                  <button type="button" id="btn-reset-ai-fields" class="btn-helper-link" style="margin-top: 6px; font-size: 11px; opacity: 0.6;" title="Opnieuw ophalen">🔄 Opnieuw</button>
+                  <button type="button" id="btn-auto-fill-info" class="btn-helper-link" style="margin-top: 6px; color: var(--primary-color);" title="Vul alleen ontbrekende informatie aan met AI">✨ Vul info aan met AI</button>
+                  <button type="button" id="btn-reset-ai-fields" class="btn-helper-link" style="margin-top: 6px; font-size: 11px; opacity: 0.6;" title="Genereer alle AI-informatie opnieuw (persoonlijke gegevens blijven behouden)">🔄 Opnieuw</button>
                 <div id="ai-source-status" class="ai-source-status hidden"></div>
               </div>
               <div id="suggestion-banner" class="suggestion-banner hidden">
@@ -546,6 +629,44 @@
                 <label>Code (optioneel)</label>
                 <input type="text" id="code" placeholder="Bijv. A12, Tray 3">
               </div>
+            </div>
+          </div>
+
+          <div class="form-section">
+            <h3 class="form-section-header">🌿 Teelt & Tuinleven</h3>
+            <div class="form-row">
+              <div class="form-group">
+                <label for="buitenteelt-nl">Buitenteelt in Nederland</label>
+                <select id="buitenteelt-nl">
+                  <option value="">Niet ingevuld</option>
+                  <option value="geschikt">Geschikt</option>
+                  <option value="onder voorwaarden">Onder voorwaarden</option>
+                  <option value="ongeschikt">Ongeschikt</option>
+                  <option value="onbekend">Onbekend</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="kas-geschikt">Geschikt voor de kas</label>
+                <select id="kas-geschikt">
+                  <option value="">Niet ingevuld</option>
+                  <option value="ja">Ja</option>
+                  <option value="alleen voor opkweek">Alleen voor opkweek</option>
+                  <option value="nee">Nee</option>
+                  <option value="onbekend">Onbekend</option>
+                </select>
+              </div>
+            </div>
+            <div id="buitenteelt-voorwaarden-group" class="form-group hidden">
+              <label for="buitenteelt-voorwaarden">Wat is nodig voor buitenteelt?</label>
+              <input type="text" id="buitenteelt-voorwaarden" maxlength="200" placeholder="Bijv. warme, beschutte plek en uitplanten na half mei">
+            </div>
+            <div class="form-group">
+              <label for="plantafstand">Plantafstand</label>
+              <input type="text" id="plantafstand" maxlength="160" placeholder="Bijv. 30–40 cm (rijafstand: 60 cm)">
+            </div>
+            <div class="form-group">
+              <label for="tuinleven-waarde">Waarde voor het tuinleven</label>
+              <textarea id="tuinleven-waarde" rows="2" maxlength="400" placeholder="Bijv. Trekt bijen en hommels aan, of onbekend"></textarea>
             </div>
           </div>
 

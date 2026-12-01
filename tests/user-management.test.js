@@ -76,3 +76,123 @@ test('a user can replace the temporary password without email', async () => {
         assert.doesNotMatch(result.body, /temporary-123|new-password-123/);
     } finally { global.fetch = oldFetch; await fixture.stop(); }
 });
+
+test('admin can delete a regular user and only their cloud snapshot and photos; self and admins are protected', async () => {
+    const fixture = await startFixtures();
+    const oldFetch = global.fetch;
+    const otherUserId = '33333333-3333-4333-8333-333333333333';
+    Object.assign(process.env, {
+        SUPABASE_URL: fixture.base,
+        SUPABASE_PUBLISHABLE_KEY: 'sb_publishable_fixture',
+        SUPABASE_SECRET_KEY: 'sb_secret_fixture',
+        KWEEK_LOCAL_DEV: 'true'
+    });
+
+    let requesterRole = 'admin';
+    const users = new Map([
+        [fixture.ids.a, { id: fixture.ids.a, email: 'admin@example.test', app_metadata: { kweek_role: 'admin' } }],
+        [fixture.ids.b, { id: fixture.ids.b, email: 'testuser@example.test', app_metadata: { kweek_role: 'user' } }],
+        [otherUserId, { id: otherUserId, email: 'otheradmin@example.test', app_metadata: { kweek_role: 'admin' } }]
+    ]);
+    const snapshots = new Set([fixture.ids.a, fixture.ids.b, otherUserId]);
+    const storageFiles = new Set([
+        `${fixture.ids.b}/photo1.webp`,
+        `${fixture.ids.b}/nested/photo2.webp`,
+        `${otherUserId}/keep.webp`
+    ]);
+
+    global.fetch = async (url, options = {}) => {
+        const parsed = new URL(url);
+        const pathname = parsed.pathname;
+        const method = options.method || 'GET';
+        const body = options.body ? JSON.parse(options.body) : {};
+
+        if (pathname === '/auth/v1/user') {
+            return Response.json({ id: fixture.ids.a, email: 'admin@example.test', app_metadata: { kweek_role: requesterRole } });
+        }
+        if (pathname.startsWith('/auth/v1/admin/users/') && method === 'GET') {
+            const targetId = pathname.split('/').pop();
+            const found = users.get(targetId);
+            if (!found) return Response.json({ message: 'User not found' }, { status: 404 });
+            return Response.json(found);
+        }
+        if (pathname.startsWith('/auth/v1/admin/users/') && method === 'DELETE') {
+            const targetId = pathname.split('/').pop();
+            users.delete(targetId);
+            return Response.json({ user: null });
+        }
+        if (pathname === '/storage/v1/object/list/kweekkompas-photos' && method === 'POST') {
+            const prefix = String(body.prefix || '').replace(/\/+$/, '');
+            const entries = [];
+            const seenDirs = new Set();
+            for (const file of storageFiles) {
+                if (!file.startsWith(`${prefix}/`)) continue;
+                const rest = file.slice(prefix.length + 1);
+                const slash = rest.indexOf('/');
+                if (slash === -1) {
+                    entries.push({ name: rest, id: `obj-${rest}` });
+                } else {
+                    const dir = rest.slice(0, slash);
+                    if (!seenDirs.has(dir)) {
+                        seenDirs.add(dir);
+                        entries.push({ name: dir, id: null });
+                    }
+                }
+            }
+            return Response.json(entries);
+        }
+        if (pathname === '/storage/v1/object/kweekkompas-photos' && method === 'DELETE') {
+            for (const p of (body.prefixes || [])) storageFiles.delete(p);
+            return Response.json([]);
+        }
+        if (pathname === '/rest/v1/kweekkompas_snapshots' && method === 'DELETE') {
+            const eq = parsed.searchParams.get('user_id');
+            const targetId = eq?.startsWith('eq.') ? eq.slice(3) : '';
+            snapshots.delete(targetId);
+            return Response.json([]);
+        }
+        return oldFetch(url, options);
+    };
+
+    const event = body => ({
+        httpMethod: 'POST',
+        headers: { host: 'localhost:4173', origin: 'http://localhost:4173', cookie: `kk_access=${fixture.tokens.a}` },
+        body: JSON.stringify(body)
+    });
+
+    try {
+        // Non-admin requester denied
+        requesterRole = 'user';
+        assert.equal((await handler(event({ action: 'delete', userId: fixture.ids.b }))).statusCode, 403);
+        assert.equal(users.has(fixture.ids.b), true);
+
+        requesterRole = 'admin';
+        // Invalid UUID rejected
+        assert.equal((await handler(event({ action: 'delete', userId: 'not-a-uuid' }))).statusCode, 400);
+        // Self-delete denied
+        assert.equal((await handler(event({ action: 'delete', userId: fixture.ids.a }))).statusCode, 403);
+        assert.equal(users.has(fixture.ids.a), true);
+        // Other admin delete denied
+        assert.equal((await handler(event({ action: 'delete', userId: otherUserId }))).statusCode, 403);
+        assert.equal(users.has(otherUserId), true);
+
+        // Regular user delete succeeds and only removes that user's data
+        const deleted = await handler(event({ action: 'delete', userId: fixture.ids.b }));
+        assert.equal(deleted.statusCode, 200);
+        assert.equal(users.has(fixture.ids.b), false);
+        assert.equal(snapshots.has(fixture.ids.b), false);
+        assert.equal(storageFiles.has(`${fixture.ids.b}/photo1.webp`), false);
+        assert.equal(storageFiles.has(`${fixture.ids.b}/nested/photo2.webp`), false);
+
+        // Other accounts and their data stay untouched
+        assert.equal(users.has(fixture.ids.a), true);
+        assert.equal(users.has(otherUserId), true);
+        assert.equal(snapshots.has(fixture.ids.a), true);
+        assert.equal(snapshots.has(otherUserId), true);
+        assert.equal(storageFiles.has(`${otherUserId}/keep.webp`), true);
+    } finally {
+        global.fetch = oldFetch;
+        delete process.env.SUPABASE_SECRET_KEY;
+        await fixture.stop();
+    }
+});

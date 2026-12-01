@@ -3,6 +3,40 @@ const { endpoint, readBody, reply, HttpError, env } = require('./lib/http');
 const { authenticate } = require('./lib/supabase');
 const uuid = value => typeof value === 'string' && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(value);
 const validPassword = value => typeof value === 'string' && value.length >= 8 && value.length <= 1024;
+const PHOTO_BUCKET = 'kweekkompas-photos';
+
+async function removeUserStorageFiles(service, userId) {
+    const storage = service.storage.from(PHOTO_BUCKET);
+    const paths = [];
+    const queue = [userId];
+    while (queue.length > 0) {
+        const prefix = queue.shift();
+        let offset = 0;
+        while (true) {
+            const { data, error } = await storage.list(prefix, { limit: 100, offset });
+            if (error) {
+                if (/bucket.*not found|bucket.*does not exist/i.test(error.message || '')) return;
+                throw new HttpError(503, 'De cloudfoto’s van dit account konden niet worden verwijderd.');
+            }
+            const items = Array.isArray(data) ? data : [];
+            for (const item of items) {
+                if (!item?.name) continue;
+                const fullPath = `${prefix}/${item.name}`;
+                if (!fullPath.startsWith(`${userId}/`)) continue;
+                if (item.id === null) queue.push(fullPath);
+                else paths.push(fullPath);
+            }
+            if (items.length < 100) break;
+            offset += items.length;
+        }
+    }
+    for (let offset = 0; offset < paths.length; offset += 100) {
+        const batch = paths.slice(offset, offset + 100);
+        const { error } = await storage.remove(batch);
+        if (error) throw new HttpError(503, 'De cloudfoto’s van dit account konden niet worden verwijderd.');
+    }
+}
+
 exports.handler = endpoint(async event => {
     if (event.httpMethod !== 'POST') throw new HttpError(405, 'Gebruik POST.');
     const session = await authenticate(event);
@@ -20,12 +54,28 @@ exports.handler = endpoint(async event => {
         if (error) throw new HttpError(error.status === 422 || error.status === 400 ? 400 : 503, 'Het account kon niet worden aangemaakt. Controleer de gegevens en of het e-mailadres al bestaat.');
         return reply(200, { ok: true }, session.cookies);
     }
-    if (!['set-active', 'reset-password'].includes(body.action) || !uuid(body.userId) || body.userId === session.user.id) throw new HttpError(400, 'Ongeldige gebruikersactie.');
+    if (!['set-active', 'reset-password', 'delete'].includes(body.action) || !uuid(body.userId)) throw new HttpError(400, 'Ongeldige gebruikersactie.');
+    if (body.userId === session.user.id) {
+        if (body.action === 'delete') throw new HttpError(403, 'Je kunt je eigen beheerderaccount hier niet verwijderen.');
+        throw new HttpError(400, 'Ongeldige gebruikersactie.');
+    }
     if (body.action === 'set-active' && typeof body.active !== 'boolean') throw new HttpError(400, 'Ongeldige accountstatus.');
     if (body.action === 'reset-password' && !validPassword(body.password)) throw new HttpError(400, 'Gebruik een wachtwoord van minimaal 8 tekens.');
     const target = await admin.getUserById(body.userId);
     if (target.error || !target.data?.user) throw new HttpError(404, 'Gebruiker niet gevonden.');
-    if (target.data.user.app_metadata?.kweek_role === 'admin') throw new HttpError(403, 'Een administratoraccount kan hier niet worden gewijzigd.');
+    if (target.data.user.app_metadata?.kweek_role === 'admin') {
+        throw new HttpError(403, body.action === 'delete'
+            ? 'Een administratoraccount kan hier niet worden verwijderd.'
+            : 'Een administratoraccount kan hier niet worden gewijzigd.');
+    }
+    if (body.action === 'delete') {
+        await removeUserStorageFiles(service, body.userId);
+        const snapshotResult = await service.from('kweekkompas_snapshots').delete().eq('user_id', body.userId);
+        if (snapshotResult.error) throw new HttpError(503, 'De cloudgegevens van dit account konden niet worden verwijderd.');
+        const deleted = await admin.deleteUser(body.userId);
+        if (deleted.error) throw new HttpError(503, 'Het account kon niet definitief worden verwijderd.');
+        return reply(200, { ok: true, deletedUserId: body.userId }, session.cookies);
+    }
     const revokedAt = Math.floor(Date.now() / 1000);
     const nextMeta = { ...(target.data.user.app_metadata || {}), kweek_session_not_before: revokedAt };
     const attrs = body.action === 'set-active'

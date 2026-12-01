@@ -32,7 +32,7 @@ exports.handler = endpoint(async event => {
     if (!key) throw new HttpError(400, 'Vul eerst een API-sleutel in.');
 
     const system = 'Geef alleen het gevraagde JSON-object terug.';
-    const prompt = 'Antwoord met {"ok":true}.';
+    const prompt = 'Antwoord als JSON met {"ok":true}.';
     const answer = provider === 'gemini'
         ? await generateGemini({ apiKey: key, model, testing: true, system, prompt })
         : await generateOpenAI({ apiKey: key, model, system, prompt });

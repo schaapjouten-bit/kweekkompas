@@ -21,7 +21,7 @@ function createOpenAIPersonal(file, checkRequest) {
         const key = entered || getKey();
         if (!key || /[^\x21-\x7e]/.test(key)) throw new HttpError(400, 'Vul een geldige OpenAI API-sleutel in.');
         if (!key.startsWith('sk-')) throw new HttpError(400, 'Dit is geen OpenAI API-sleutel. Een OpenAI-sleutel begint met sk-.');
-        const answer = await generateOpenAI({ apiKey: key, model: input.model, system: 'Antwoord met een JSON-object.', prompt: 'Antwoord met {"ok":true}.', timeoutMs: 30_000 });
+        const answer = await generateOpenAI({ apiKey: key, model: input.model, system: 'Antwoord met een JSON-object.', prompt: 'Antwoord als JSON met {"ok":true}.', timeoutMs: 30_000 });
         try { if (JSON.parse(answer).ok !== true) throw new Error(); }
         catch { throw new HttpError(502, 'OpenAI gaf geen geldig testantwoord. Probeer opnieuw.'); }
         if (entered) {

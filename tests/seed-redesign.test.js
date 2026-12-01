@@ -18,12 +18,14 @@ function sourceBetween(startMarker, endMarker) {
 
 test('Mijn zaden heeft header, samenvatting, zoekveld, filters en toevoegactie', () => {
     assert.match(indexSource, /<h2>Mijn zaden<\/h2>/);
-    assert.match(indexSource, /id="btn-add-zaden-top"[^>]*>Toevoegen\s*<\/button>/);
+    assert.match(indexSource, /id="btn-add-zaden-top"[^>]*>[\s\S]*?Zaad toevoegen[\s\S]*?<\/button>/);
     assert.match(indexSource, /id="seed-summary-total"/);
     assert.match(indexSource, /id="seed-summary-favorites"/);
     assert.match(indexSource, /id="seed-summary-season"/);
     assert.match(indexSource, /id="search-input"[^>]*placeholder="Zoek in zaden en notities/);
     assert.match(indexSource, /id="category-filters"/);
+    assert.match(indexSource, /id="seed-group-filters"/);
+    assert.match(indexSource, /id="seed-sort-select"/);
 });
 
 test('seedkaarten behouden veilige afbeelding, tekst, favoriet en detailactie', () => {
@@ -41,8 +43,9 @@ test('seedkaarten behouden veilige afbeelding, tekst, favoriet en detailactie', 
 
 test('zoeken, filters en favorieten blijven aan de bestaande koppelingen hangen', () => {
     assert.match(appSource, /searchInput\.oninput = applyFilters/);
-    assert.match(appSource, /chip\.addEventListener\('click'/);
-    assert.match(appSource, /chip\.className = 'filter-chip'/);
+    assert.match(appSource, /categoryFilterSelect\.addEventListener\('change'/);
+    assert.match(appSource, /seedGroupFilterSelect\.addEventListener\('change'/);
+    assert.match(appSource, /seedSortSelect\.addEventListener\('change'/);
     assert.match(appSource, /window\._toggleFavContent = async/);
 });
 

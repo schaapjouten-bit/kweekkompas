@@ -1937,7 +1937,10 @@ function createPlantDetailIcon(name, filled = false) {
         book: 'M12 5v16M3 4c3-1 6-1 9 1 3-2 6-2 9-1v15c-3-1-6-1-9 2-3-3-6-3-9-2V4Z',
         image: 'M3 3h18v18H3V3Zm1 14 5-5 4 4 3-3 5 5M9 8h.01',
         external: 'M14 4h6v6m0-6-9 9m5-4v9H4V6h5',
-        recipe: 'M7 12a4 4 0 0 1 0-8 5 5 0 0 1 10 0 4 4 0 0 1 0 8v8H7v-8Zm0 4h10'
+        recipe: 'M7 12a4 4 0 0 1 0-8 5 5 0 0 1 10 0 4 4 0 0 1 0 8v8H7v-8Zm0 4h10',
+        greenhouse: 'M3 10 12 4l9 6v10H3V10Zm9-6v16M3 14h18',
+        spacing: 'M4 12h16M7 9l-3 3 3 3m10-6 3 3-3 3M12 6v12',
+        wildlife: 'M12 19c-4.5-2.5-7-6-7-9.5A4.5 4.5 0 0 1 12 6a4.5 4.5 0 0 1 7 3.5C19 13 16.5 16.5 12 19Zm0-7.5c1.2-1.8 3-2.5 4.5-2.5'
     };
     const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
     svg.setAttribute('viewBox', '0 0 24 24'); svg.setAttribute('aria-hidden', 'true');
@@ -2531,7 +2534,7 @@ async function startKweekApp() {
     let activeSeedSummary = 'all';
     let showSeparateSeedFavorites = gardenStorage.getItem(SEED_FAVORITES_SETTING) !== 'false';
     let seedFavoritesCollapsed = false;
-    let newestSeedsFirst = false;
+    let seedSortOrder = 'latest';
     let activePlantStatus = null;
     let dashboardPlantStatus = 'Groeit';
     let filteredSeedIdsForDetail = [];
@@ -2649,35 +2652,21 @@ async function startKweekApp() {
     });
 
     // --- CATEGORY FILTER LISTENERS ---
-    const filterChips = document.querySelectorAll('#category-filters [data-filter]');
-    filterChips.forEach(chip => {
-        chip.addEventListener('click', () => {
-            const filterValue = chip.dataset.filter;
-            if (!filterValue) return;
+    const categoryFilterSelect = document.getElementById('category-filters');
+    if (categoryFilterSelect) {
+        categoryFilterSelect.addEventListener('change', () => {
+            const filterValue = categoryFilterSelect.value || 'Alles';
             activePlantStatus = null;
-
+            activeSeedSummary = 'all';
+            activeCategory = filterValue;
             if (filterValue === 'Alles') {
-                activeSeedSummary = 'all';
-                activeCategory = 'Alles';
-                activeSeedGroup = '';
                 activeMonthFilter = null;
                 gardenStorage.removeItem('activeMonthFilter');
-                if (window.clearMonthFilter) window.clearMonthFilter(); // Ensure banner is hidden
-                filterChips.forEach(c => {
-                    const v = c.dataset.filter;
-                    c.classList.toggle('active', v === 'Alles');
-                });
-            } else {
-                activeSeedSummary = 'all';
-                activeCategory = filterValue;
-                filterChips.forEach(c => {
-                    const v = c.dataset.filter;
-                    c.classList.toggle('active', v === activeCategory);
-                });
+                if (window.clearMonthFilter) window.clearMonthFilter();
             }
             applyFilters();
         });
-    });
+    }
 
     const seedGroups = [
         { id: 'zonnebloemen', label: 'Zonnebloemen', pattern: /\b(?:zonnebloem(?:en)?|sunflowers?|helianthus annuus)\b/, types: ['Bloem', 'Sierplant'] },
@@ -2699,21 +2688,22 @@ async function startKweekApp() {
     } catch (error) { /* Start with the built-in groups. */ }
     for (const name of customSeedGroups) seedGroups.push({ id: `custom:${name}`, label: name });
 
-    const seedGroupChips = [];
-    function addSeedGroupChip(group) {
-        const chip = document.createElement('button');
-        chip.type = 'button';
-        chip.className = 'filter-chip';
-        chip.textContent = group.label;
-        chip.setAttribute('aria-pressed', 'false');
-        chip.addEventListener('click', () => {
-            activeSeedGroup = activeSeedGroup === group.id ? '' : group.id;
+    const seedGroupFilterSelect = document.getElementById('seed-group-filters');
+    function syncSeedGroupSelectOptions() {
+        if (!seedGroupFilterSelect) return;
+        seedGroupFilterSelect.replaceChildren(new Option('Alle groepen', ''));
+        for (const group of seedGroups) {
+            seedGroupFilterSelect.append(new Option(group.label, group.id));
+        }
+        seedGroupFilterSelect.value = seedGroups.some(group => group.id === activeSeedGroup) ? activeSeedGroup : '';
+    }
+    syncSeedGroupSelectOptions();
+    if (seedGroupFilterSelect) {
+        seedGroupFilterSelect.addEventListener('change', () => {
+            activeSeedGroup = seedGroupFilterSelect.value || '';
             applyFilters();
         });
-        document.getElementById('seed-group-filters').append(chip);
-        seedGroupChips.push(chip);
     }
-    seedGroups.forEach(addSeedGroupChip);
     document.getElementById('btn-add-seed-group').addEventListener('click', () => {
         const name = window.prompt('Naam van de nieuwe groep');
         if (!name?.trim()) return;
@@ -2727,7 +2717,7 @@ async function startKweekApp() {
         globalThis.KweekCloudStatus?.changed();
         const group = { id: `custom:${label}`, label };
         seedGroups.push(group);
-        addSeedGroupChip(group);
+        syncSeedGroupSelectOptions();
         for (const { select } of seedGroupRows) select.append(new Option(group.label, group.id));
         renderSeedGroupManagement();
         seedGroupFeedback.textContent = 'Groep toegevoegd. Je kunt nu zaden indelen.';
@@ -2774,8 +2764,8 @@ async function startKweekApp() {
                     }
                     const index = seedGroups.indexOf(group);
                     seedGroups.splice(index, 1);
-                    seedGroupChips.splice(index, 1)[0].remove();
                     if (activeSeedGroup === group.id) activeSeedGroup = '';
+                    syncSeedGroupSelectOptions();
                     const pendingChoices = new Map(seedGroupRows.map(entry => [entry.seed.id, entry.select.value]));
                     seedGroupRows = [...seeds].sort((a, b) => (a.naam || '').localeCompare(b.naam || '', 'nl')).map(createSeedGroupReviewRow);
                     for (const entry of seedGroupRows) {
@@ -2951,18 +2941,23 @@ async function startKweekApp() {
         }
 
         try {
-            const existingFields = {
+            const existingFields = force ? {} : {
                 type: document.getElementById('type')?.value || "",
                 standplaats: document.getElementById('standplaats')?.value || "",
                 waterbehoefte: document.getElementById('water')?.value || "",
+                outdoor_nl: document.getElementById('buitenteelt-nl')?.value || "",
+                outdoor_nl_note: document.getElementById('buitenteelt-voorwaarden')?.value.trim() || "",
+                greenhouse_suitable: document.getElementById('kas-geschikt')?.value || "",
+                spacing: document.getElementById('plantafstand')?.value.trim() || "",
+                garden_wildlife_value: document.getElementById('tuinleven-waarde')?.value.trim() || "",
                 notes: document.getElementById('beschrijving')?.value || "",
                 nutrition: document.getElementById('voeding')?.value || ""
             };
-            const data = await window.KweekServices.requestAI('seed-info', { name: naamRaw, existingFields });
+            const data = await window.KweekServices.requestAI('seed-info', { name: naamRaw, regenerate: force, existingFields });
             if (viewAdd.classList.contains('hidden') || editingId !== requestedEditingId || inputNaam.value.trim() !== naamRaw) return;
             let fieldsUpdated = 0;
 
-            // Bestaand starter-icoon / foto mapping op basis van plantnaam
+            // Bestaand starter-icoon / foto mapping alleen bij een nieuw zaad zonder foto's en nooit bij Opnieuw
             const lowerName = naamRaw.toLowerCase();
             let matchedStarterUrl = null;
             if (lowerName.includes('tomaat')) matchedStarterUrl = 'assets/starters/tomaat.png';
@@ -2972,36 +2967,39 @@ async function startKweekApp() {
             else if (lowerName.includes('sla')) matchedStarterUrl = 'assets/starters/sla.png';
             else if (lowerName.includes('snijbiet')) matchedStarterUrl = 'assets/starters/snijbiet.png';
 
-            if (matchedStarterUrl) {
-                if ((force || pendingImages.length === 0) && !pendingImages.some(img => img.url === matchedStarterUrl)) {
-                    pendingImages.unshift({ url: matchedStarterUrl, id: 'starter-' + Date.now(), caption: 'Starter Foto' });
-                }
-                if ((force || !inputNaam.dataset.featuredUrl) && pendingImages.some(img => img.url === matchedStarterUrl)) {
-                    inputNaam.dataset.featuredUrl = matchedStarterUrl;
-                    fieldsUpdated++;
-                }
+            if (!force && editingId === null && matchedStarterUrl && pendingImages.length === 0 && !inputNaam.dataset.featuredUrl) {
+                pendingImages.unshift({ url: matchedStarterUrl, id: 'starter-' + Date.now(), caption: 'Starter Foto' });
+                inputNaam.dataset.featuredUrl = matchedStarterUrl;
+                fieldsUpdated++;
                 renderUnifiedGallery();
             }
 
-            const safeSetVal = (id, value) => {
-                if (typeof value !== 'string' || !value.trim() || value.toLowerCase() === 'onbekend') return;
+            const safeSetVal = (id, value, { allowUnknown = false, isOptionalSelect = false } = {}) => {
+                if (typeof value !== 'string') return;
+                const trimmed = value.trim();
+                if (!trimmed || (!allowUnknown && trimmed.toLowerCase() === 'onbekend')) return;
                 const el = document.getElementById(id);
-                if (el) {
-                    const isSelect = el.tagName === 'SELECT';
-                    const shouldOverwrite = force || (!isSelect && !el.value) || (isSelect && !el.dataset.userChanged);
-                    if (shouldOverwrite) {
-                        if (isSelect) {
-                            const option = Array.from(el.options).find(o => o.value.toLowerCase() === value.toLowerCase());
-                            if (option) {
-                                el.value = option.value;
-                                addAiIndicatorToLabel(id);
-                                fieldsUpdated++;
+                if (!el) return;
+                const isSelect = el.tagName === 'SELECT';
+                const shouldOverwrite = force || (isSelect
+                    ? (isOptionalSelect ? !el.value : (!el.dataset.userChanged && !el.dataset.aiFilled))
+                    : !el.value.trim());
+                if (shouldOverwrite) {
+                    if (isSelect) {
+                        const option = Array.from(el.options).find(o => o.value.toLowerCase() === trimmed.toLowerCase());
+                        if (option) {
+                            el.value = option.value;
+                            if (!isOptionalSelect) {
+                                if (force) delete el.dataset.userChanged;
+                                el.dataset.aiFilled = 'true';
                             }
-                        } else {
-                            el.value = value;
                             addAiIndicatorToLabel(id);
                             fieldsUpdated++;
                         }
+                    } else {
+                        el.value = trimmed;
+                        addAiIndicatorToLabel(id);
+                        fieldsUpdated++;
                     }
                 }
             };
@@ -3009,10 +3007,22 @@ async function startKweekApp() {
             safeSetVal('type', data.type);
             safeSetVal('standplaats', data.standplaats);
             safeSetVal('water', data.waterbehoefte);
+            safeSetVal('buitenteelt-nl', data.outdoor_nl, { allowUnknown: true, isOptionalSelect: true });
+            const outdoorEl = document.getElementById('buitenteelt-nl');
+            const outdoorNoteEl = document.getElementById('buitenteelt-voorwaarden');
+            if (outdoorEl?.value === 'onder voorwaarden') {
+                safeSetVal('buitenteelt-voorwaarden', data.outdoor_nl_note);
+            } else if (force && outdoorNoteEl) {
+                outdoorNoteEl.value = '';
+            }
+            updateBuitenteeltVoorwaardenVisibility();
+            safeSetVal('kas-geschikt', data.greenhouse_suitable, { allowUnknown: true, isOptionalSelect: true });
+            safeSetVal('plantafstand', data.spacing, { allowUnknown: true });
+            safeSetVal('tuinleven-waarde', data.garden_wildlife_value, { allowUnknown: true });
             safeSetVal('voeding', data.nutrition);
 
             const descEl = document.getElementById('beschrijving');
-            if (descEl && (force || !descEl.value) && data.notes) {
+            if (descEl && (force || !descEl.value.trim()) && data.notes) {
                 let cleanNotes = data.notes;
                 // Strip redundant "📋 Informatie" header and surrounding whitespace/newlines
                 cleanNotes = cleanNotes.replace(/^📋\s*Informatie\s*\n*/i, '');
@@ -3047,22 +3057,29 @@ async function startKweekApp() {
             if (data.tags && Array.isArray(data.tags)) {
                 const availableTagNames = Array.from(document.querySelectorAll('.tag-picker-chip')).map(c => c.dataset.tag);
                 const currentTags = Array.from(document.querySelectorAll('.tag-picker-chip.active')).map(c => c.dataset.tag);
-                const validAiTags = data.tags.filter(t => availableTagNames.some(e => e.toLowerCase() === t.toLowerCase())).map(t => availableTagNames.find(e => e.toLowerCase() === t.toLowerCase()));
-                const mergedTags = [...new Set([...currentTags, ...validAiTags])];
-                if ((force || currentTags.length === 0) && mergedTags.length > currentTags.length) {
-                    renderTagPicker(mergedTags);
+                const validAiTags = [...new Set(data.tags.filter(t => availableTagNames.some(e => e.toLowerCase() === t.toLowerCase())).map(t => availableTagNames.find(e => e.toLowerCase() === t.toLowerCase())))];
+                if (force) {
+                    renderTagPicker(validAiTags);
+                    addAiIndicatorToLabel('tag-picker');
+                    fieldsUpdated++;
+                } else if (currentTags.length === 0 && validAiTags.length > 0) {
+                    renderTagPicker(validAiTags);
                     addAiIndicatorToLabel('tag-picker');
                     fieldsUpdated++;
                 }
             }
 
+            persistSeedDraft();
+
             if (banner) {
                 banner.classList.remove('hidden');
-                banner.querySelector('span').textContent = `🪄 AI-voorstel geladen — controleer de gegevens.`;
+                banner.querySelector('span').textContent = force
+                    ? `🪄 AI-informatie opnieuw gegenereerd — controleer de gegevens.`
+                    : `🪄 AI-voorstel geladen — controleer de gegevens.`;
             }
 
-            setSourceStatus("AI-voorstel opgehaald", 'success');
-            showToast(fieldsUpdated > 0 ? "Info aangevuld! ✨" : "Bestaande velden behouden. ✨");
+            setSourceStatus(force ? "AI-informatie opnieuw gegenereerd" : "AI-voorstel opgehaald", 'success');
+            showToast(force ? "AI-informatie opnieuw gegenereerd! ✨" : (fieldsUpdated > 0 ? "Ontbrekende info aangevuld! ✨" : "Alle velden waren al ingevuld. ✨"));
 
         } catch (err) {
             console.error("AutoFill Error:", err);
@@ -3127,6 +3144,57 @@ async function startKweekApp() {
     }
     if (btnResetAi) {
         btnResetAi.onclick = () => triggerAutoFill(true);
+    }
+    const btnAskScientificName = document.getElementById('btn-ask-scientific-name');
+    const scientificNameStatus = document.getElementById('scientific-name-status');
+    const inputScientificName = document.getElementById('scientific-name');
+    const clearScientificNameStatus = () => {
+        if (!scientificNameStatus) return;
+        scientificNameStatus.textContent = '';
+        scientificNameStatus.classList.add('hidden');
+    };
+    const showScientificNameStatus = message => {
+        if (!scientificNameStatus) return;
+        scientificNameStatus.textContent = message;
+        scientificNameStatus.classList.remove('hidden');
+    };
+    if (inputScientificName) {
+        inputScientificName.addEventListener('input', clearScientificNameStatus);
+    }
+    if (btnAskScientificName) {
+        btnAskScientificName.onclick = async () => {
+            const name = document.getElementById('naam')?.value.trim();
+            if (!name) {
+                showToast('Vul eerst een plantnaam in.');
+                document.getElementById('naam')?.focus();
+                return;
+            }
+            const requestedEditingId = editingId;
+            clearScientificNameStatus();
+            btnAskScientificName.disabled = true;
+            btnAskScientificName.textContent = 'Vraag AI…';
+            try {
+                const data = await window.KweekServices.requestAI('seed-info', { name, scientificNameOnly: true });
+                if (viewAdd.classList.contains('hidden') || editingId !== requestedEditingId || document.getElementById('naam')?.value.trim() !== name) return;
+                if (!data?.certain || typeof data?.scientificName !== 'string' || !data.scientificName.trim()) {
+                    const msg = 'Wetenschappelijke naam is onzeker; huidige invoer blijft staan.';
+                    showScientificNameStatus(msg);
+                    showToast(msg);
+                    return;
+                }
+                if (inputScientificName) inputScientificName.value = data.scientificName.trim();
+                clearScientificNameStatus();
+                persistSeedDraft();
+                showToast('Wetenschappelijke naam ingevuld.');
+            } catch (error) {
+                const msg = error?.message || 'Wetenschappelijke naam opvragen is niet gelukt.';
+                showScientificNameStatus(msg);
+                showToast(msg);
+            } finally {
+                btnAskScientificName.disabled = false;
+                btnAskScientificName.textContent = 'Vraag AI';
+            }
+        };
     }
     // Apply the migrated theme before rendering the first view. Older values
     // (including a missing preference) safely resolve to Light.
@@ -3235,11 +3303,26 @@ async function startKweekApp() {
     const inputType = document.getElementById('type');
     const inputStandplaats = document.getElementById('standplaats');
     const inputWater = document.getElementById('water');
+    const inputBuitenteeltNl = document.getElementById('buitenteelt-nl');
+    const inputBuitenteeltVoorwaarden = document.getElementById('buitenteelt-voorwaarden');
+    const buitenteeltVoorwaardenGroup = document.getElementById('buitenteelt-voorwaarden-group');
+    const inputKasGeschikt = document.getElementById('kas-geschikt');
+    const inputPlantafstand = document.getElementById('plantafstand');
+    const inputTuinlevenWaarde = document.getElementById('tuinleven-waarde');
     const inputStatus = document.getElementById('status');
     const inputSownAt = document.getElementById('sownAt');
     const inputBeschrijving = document.getElementById('beschrijving');
     const inputVoeding = document.getElementById('voeding');
     const inputErvaringen = document.getElementById('ervaringen');
+
+    function updateBuitenteeltVoorwaardenVisibility() {
+        if (!buitenteeltVoorwaardenGroup) return;
+        const isConditional = inputBuitenteeltNl?.value === 'onder voorwaarden';
+        buitenteeltVoorwaardenGroup.classList.toggle('hidden', !isConditional);
+    }
+    if (inputBuitenteeltNl) {
+        inputBuitenteeltNl.addEventListener('change', updateBuitenteeltVoorwaardenVisibility);
+    }
     const btnSubmitForm = document.getElementById('btn-submit-form');
     const btnDetailEdit = document.getElementById('btn-detail-edit');
     const btnDetailBack = document.getElementById('btn-detail-back');
@@ -3310,7 +3393,7 @@ async function startKweekApp() {
 
 
     // --- CLEAR INDICATORS ON MANUAL EDIT ---
-    [inputNaam, inputType, inputStandplaats, inputWater, inputBeschrijving].forEach(inp => {
+    [inputNaam, inputType, inputStandplaats, inputWater, inputBuitenteeltNl, inputBuitenteeltVoorwaarden, inputKasGeschikt, inputPlantafstand, inputTuinlevenWaarde, inputVoeding, inputBeschrijving].forEach(inp => {
         if (inp) {
             inp.addEventListener('input', () => {
                 const group = inp.closest('.form-group');
@@ -3416,6 +3499,11 @@ async function startKweekApp() {
             type: inputType?.value || 'Overig',
             standplaats: inputStandplaats?.value || 'Zon',
             water: inputWater?.value || 'Gemiddeld',
+            buitenteeltNL: inputBuitenteeltNl?.value || '',
+            buitenteeltVoorwaarden: inputBuitenteeltNl?.value === 'onder voorwaarden' ? (inputBuitenteeltVoorwaarden?.value.trim() || '') : '',
+            kasGeschikt: inputKasGeschikt?.value || '',
+            plantafstand: inputPlantafstand?.value.trim() || '',
+            tuinlevenWaarde: inputTuinlevenWaarde?.value.trim() || '',
             status: inputStatus?.value || 'Voorraad',
             sownAt: inputStatus?.value === 'Gezaaid'
                 ? (inputSownAt?.value || (existing?.status === 'Gezaaid' ? existing.sownAt || null : localDateString()))
@@ -4046,6 +4134,10 @@ async function startKweekApp() {
         const titleOverlay = make('div', 'detail-heading');
         const title = make('h1', '', text(seed.naam) || 'Naam niet ingevuld');
         titleOverlay.appendChild(title);
+        const scientificName = text(seed.scientificName || seed.wetenschappelijkeNaam || seed.scientific_name || seed.latinName).trim();
+        if (scientificName) {
+            titleOverlay.appendChild(make('p', 'detail-scientific-name', scientificName));
+        }
         summaryColumn.appendChild(titleOverlay);
 
         const badgeOverlay = make('div', 'detail-heading-badges');
@@ -4139,6 +4231,26 @@ async function startKweekApp() {
 
         appendDetailItem(detailGrid, 'basket', 'Wanneer oogsten?', formatMonthRanges(getActiveMonths(seed.oogsttijd)) || 'Niet ingevuld');
         appendDetailItem(detailGrid, 'status', 'Huidige status', text(seed.status) || 'Niet ingevuld');
+        const formatBuitenteelt = value => {
+            const labels = { geschikt: 'Geschikt', 'onder voorwaarden': 'Onder voorwaarden', ongeschikt: 'Ongeschikt', onbekend: 'Onbekend' };
+            const base = labels[String(value || '').toLowerCase()] || '';
+            if (!base) return 'Niet ingevuld';
+            const note = text(seed.buitenteeltVoorwaarden).trim();
+            return String(value).toLowerCase() === 'onder voorwaarden' && note ? `${base} — ${note}` : base;
+        };
+        const formatKas = value => {
+            const labels = { ja: 'Ja', 'alleen voor opkweek': 'Alleen voor opkweek', nee: 'Nee', onbekend: 'Onbekend' };
+            return labels[String(value || '').toLowerCase()] || 'Niet ingevuld';
+        };
+        const formatTuinleven = value => {
+            const trimmed = text(value).trim();
+            if (!trimmed) return 'Niet ingevuld';
+            return trimmed.toLowerCase() === 'onbekend' ? 'Onbekend' : trimmed;
+        };
+        appendDetailItem(detailGrid, 'sun', 'Buitenteelt in Nederland', formatBuitenteelt(seed.buitenteeltNL));
+        appendDetailItem(detailGrid, 'greenhouse', 'Geschikt voor de kas', formatKas(seed.kasGeschikt));
+        appendDetailItem(detailGrid, 'spacing', 'Plantafstand', text(seed.plantafstand).trim() || 'Niet ingevuld');
+        appendDetailItem(detailGrid, 'wildlife', 'Waarde voor het tuinleven', formatTuinleven(seed.tuinlevenWaarde), { fullWidth: true });
         if (seed.code) appendDetailItem(detailGrid, 'location', 'Code / Locatie', text(seed.code));
         if (seed.purchaseYear) appendDetailItem(detailGrid, 'calendar', 'Gekocht', text(seed.purchaseYear));
         if (seed.shopLink) {
@@ -4355,15 +4467,24 @@ async function startKweekApp() {
         if (inputType) {
             inputType.value = seed.type;
             inputType.dataset.userChanged = seed.type ? 'true' : '';
+            delete inputType.dataset.aiFilled;
         }
         if (inputStandplaats) {
             inputStandplaats.value = seed.standplaats;
             inputStandplaats.dataset.userChanged = seed.standplaats ? 'true' : '';
+            delete inputStandplaats.dataset.aiFilled;
         }
         if (inputWater) {
             inputWater.value = seed.water;
             inputWater.dataset.userChanged = seed.water ? 'true' : '';
+            delete inputWater.dataset.aiFilled;
         }
+        if (inputBuitenteeltNl) inputBuitenteeltNl.value = seed.buitenteeltNL || '';
+        if (inputBuitenteeltVoorwaarden) inputBuitenteeltVoorwaarden.value = seed.buitenteeltVoorwaarden || '';
+        updateBuitenteeltVoorwaardenVisibility();
+        if (inputKasGeschikt) inputKasGeschikt.value = seed.kasGeschikt || '';
+        if (inputPlantafstand) inputPlantafstand.value = seed.plantafstand || '';
+        if (inputTuinlevenWaarde) inputTuinlevenWaarde.value = seed.tuinlevenWaarde || '';
         if (inputStatus) inputStatus.value = seed.status || 'Voorraad';
         if (inputSownAt) inputSownAt.value = seed.sownAt || '';
         const codeInput = document.getElementById('code');
@@ -4419,6 +4540,7 @@ async function startKweekApp() {
         if (pexelsInput) pexelsInput.value = '';
         const banner = document.getElementById('suggestion-banner');
         if (banner) banner.classList.add('hidden');
+        clearScientificNameStatus();
         clearAiIndicators();
         renderUnifiedGallery();
 
@@ -4539,7 +4661,8 @@ async function startKweekApp() {
         else if (name === 'list') {
             viewList?.classList.remove('hidden');
             btnList?.classList.add('active');
-            filterChips.forEach(chip => chip.classList.toggle('active', chip.dataset.filter === activeCategory));
+            if (categoryFilterSelect) categoryFilterSelect.value = activeCategory;
+            if (seedGroupFilterSelect) seedGroupFilterSelect.value = activeSeedGroup;
 
             const activeMonth = gardenStorage.getItem('activeMonthFilter');
             if (activeMonth) {
@@ -4715,13 +4838,27 @@ async function startKweekApp() {
         nutritionLookup.disabled = true;
         nutritionFeedback.textContent = 'Productinformatie ophalen…';
         try {
-            const text = suppliedText.trim() || (link ? (await nutritionSearchRequest({ action: 'page', url: link })).text : '');
+            let text = suppliedText.trim() || (link ? (await nutritionSearchRequest({ action: 'page', url: link })).text : '');
+            if (!text && !link) {
+                try {
+                    const search = await nutritionSearchRequest({ action: 'search', brand, name });
+                    const words = `${brand} ${name}`.toLocaleLowerCase().split(/[^\p{L}\p{N}]+/u).filter(word => word.length > 2);
+                    for (const result of search.results || []) {
+                        const candidate = `${result.title} ${result.description}`.toLocaleLowerCase();
+                        if (!words.length || !words.every(word => candidate.includes(word))) continue;
+                        try {
+                            const page = await nutritionSearchRequest({ action: 'page', url: result.url });
+                            if (page.text && words.every(word => page.text.toLocaleLowerCase().includes(word))) { text = page.text; link = result.url; break; }
+                        } catch { /* Try the next matching result. */ }
+                    }
+                } catch { /* AI can still provide non-specific information without a source. */ }
+            }
             if (link && !text) throw new Error('De bron bevat geen leesbare tekst.');
             const response = await window.KweekServices.requestAI('gemini-ai', { mode: 'nutrition_product', brand, name, sourceText: text });
             const data = typeof response.text === 'string' ? JSON.parse(response.text) : response;
             if (!nutritionDialog.open || nutritionForm.elements.brand.value.trim() !== brand || nutritionForm.elements.name.value.trim() !== name) return;
             let count = 0;
-            const fields = text ? ['description', 'suitableFor', 'application', 'npk', 'dosage', 'period'] : ['type', 'description', 'suitableFor', 'application', 'period'];
+            const fields = text ? ['type', 'description', 'suitableFor', 'application', 'npk', 'dosage', 'period'] : ['type', 'description', 'suitableFor', 'application', 'period'];
             let alreadyFilled = 0;
             for (const field of fields) {
                 const value = typeof data[field] === 'string' ? data[field].trim() : '';
@@ -4730,6 +4867,24 @@ async function startKweekApp() {
                     nutritionForm.elements[field].value = value;
                     count++;
                 }
+            }
+            if (link && text && !nutritionForm.elements.source.value.trim()) { nutritionForm.elements.source.value = link; count++; }
+            const evidence = key => typeof data[key] === 'string' && text && text.includes(data[key].trim()) ? data[key].trim().toLowerCase() : '';
+            const monthsText = evidence('monthsEvidence');
+            if (monthsText && !document.querySelector('#nutrition-month-picker .month-picker-item.active')) {
+                const names = ['januari','februari','maart','april','mei','juni','juli','augustus','september','oktober','november','december'];
+                const found = [...monthsText.matchAll(/januari|februari|maart|april|mei|juni|juli|augustus|september|oktober|november|december/g)].map(m => ({ index: names.indexOf(m[0]), position: m.index, length: m[0].length }));
+                let selected = found.map(m => m.index);
+                if (found.length === 2 && /^(?:\s*(?:-|–|—|t\/m|tot(?:\s+en\s+met)?)\s*)$/.test(monthsText.slice(found[0].position + found[0].length, found[1].position))) {
+                    selected = Array.from({ length: 12 }, (_, i) => i).filter(i => found[0].index <= found[1].index ? i >= found[0].index && i <= found[1].index : i >= found[0].index || i <= found[1].index);
+                }
+                if (selected.length) { document.querySelectorAll('#nutrition-month-picker .month-picker-item').forEach(item => { const active = selected.includes(Number(item.dataset.monthIndex)); item.classList.toggle('active', active); item.setAttribute('aria-pressed', String(active)); }); count++; }
+            }
+            const repeatText = evidence('repeatEvidence');
+            const repeat = repeatText.match(/\b(?:elke|iedere|om de|per)\s+(?:(\d+)\s*)?(dag|dagen|week|weken)\b/);
+            if (repeat && !nutritionRepeatUnit.value && !nutritionRepeatAmount.value) {
+                const amount = Number(repeat[1] || 1);
+                if (amount >= 1 && amount <= 10000) { nutritionRepeatUnit.value = repeat[2].startsWith('dag') ? 'days' : 'weeks'; nutritionRepeatUnit.dispatchEvent(new Event('change')); nutritionRepeatAmount.value = String(amount); count++; }
             }
             nutritionFeedback.textContent = count ? `${count} velden aangevuld. Controleer de gegevens en sla de kaart zelf op.` : alreadyFilled === fields.length ? 'De velden zijn al ingevuld. Bestaande gegevens zijn behouden.' : text ? 'Geen letterlijke productspecificaties voor de lege velden gevonden. Controleer de bron of probeer etikettekst.' : 'Geen aanvullende informatie voor de lege velden gevonden. Je kunt een productlink of etikettekst toevoegen.';
         } catch (error) {
@@ -5195,9 +5350,15 @@ async function startKweekApp() {
         photoSearchHasMore = false;
         displayedPhotoCount = 15;
         if (inputNaam) delete inputNaam.dataset.featuredUrl;
-        if (inputType) delete inputType.dataset.userChanged;
-        if (inputStandplaats) delete inputStandplaats.dataset.userChanged;
-        if (inputWater) delete inputWater.dataset.userChanged;
+        if (inputType) { delete inputType.dataset.userChanged; delete inputType.dataset.aiFilled; }
+        if (inputStandplaats) { delete inputStandplaats.dataset.userChanged; delete inputStandplaats.dataset.aiFilled; }
+        if (inputWater) { delete inputWater.dataset.userChanged; delete inputWater.dataset.aiFilled; }
+        if (inputBuitenteeltNl) inputBuitenteeltNl.value = '';
+        if (inputBuitenteeltVoorwaarden) inputBuitenteeltVoorwaarden.value = '';
+        updateBuitenteeltVoorwaardenVisibility();
+        if (inputKasGeschikt) inputKasGeschikt.value = '';
+        if (inputPlantafstand) inputPlantafstand.value = '';
+        if (inputTuinlevenWaarde) inputTuinlevenWaarde.value = '';
 
         // Reset manual change tracking
         [inputType, inputStandplaats, inputWater, inputBeschrijving].forEach(inp => {
@@ -5220,6 +5381,7 @@ async function startKweekApp() {
             sourceStatus.classList.remove('visible');
         }
 
+        clearScientificNameStatus();
         clearAiIndicators();
 
         renderUnifiedGallery();
@@ -5693,7 +5855,8 @@ async function startKweekApp() {
         activePlantStatus = status; activeCategory = 'Alles'; activeMonthFilter = null;
         activeSeedGroup = '';
         gardenStorage.removeItem('activeMonthFilter'); searchInput.value = '';
-        filterChips.forEach(chip => chip.classList.toggle('active', chip.dataset.filter === 'Alles'));
+        if (categoryFilterSelect) categoryFilterSelect.value = 'Alles';
+        if (seedGroupFilterSelect) seedGroupFilterSelect.value = '';
         switchView('list');
     }
 
@@ -6246,28 +6409,30 @@ async function startKweekApp() {
 
     // General Filters
     function applyFilters() {
+        let addedCustomGroup = false;
         for (const seed of seeds) {
             if (typeof seed.seedGroup !== 'string' || !seed.seedGroup.startsWith('custom:')) continue;
             if (seedGroups.some(group => group.id === seed.seedGroup)) continue;
             const label = seed.seedGroup.slice(7);
             if (!label) continue;
-            const group = { id: seed.seedGroup, label };
-            seedGroups.push(group);
-            addSeedGroupChip(group);
+            seedGroups.push({ id: seed.seedGroup, label });
+            addedCustomGroup = true;
         }
+        if (addedCustomGroup) syncSeedGroupSelectOptions();
         const q = searchInput.value.trim().toLowerCase();
         let filtered = getSeedSummarySelection(activeSeedSummary);
         if (activePlantStatus) filtered = filtered.filter(s => activePlantStatus === 'Actief' ? activeGardenStatuses.includes(s.status) : s.status === activePlantStatus);
         const currentMonth = new Date().getMonth();
 
-        // 1. Filter by Category
+        // 1. Filter by Category & Group
         if (activeCategory !== 'Alles') filtered = filtered.filter(s => s.type === activeCategory);
         if (activeSeedGroup) filtered = filtered.filter(seed => seed.seedGroup === activeSeedGroup);
-        seedGroupChips.forEach((chip, index) => {
-            const selected = seedGroups[index].id === activeSeedGroup;
-            chip.classList.toggle('active', selected);
-            chip.setAttribute('aria-pressed', String(selected));
-        });
+        if (categoryFilterSelect) {
+            categoryFilterSelect.value = [...categoryFilterSelect.options].some(opt => opt.value === activeCategory) ? activeCategory : 'Alles';
+        }
+        if (seedGroupFilterSelect) {
+            seedGroupFilterSelect.value = seedGroups.some(group => group.id === activeSeedGroup) ? activeSeedGroup : '';
+        }
 
         // 2. Filter by Month (activeMonthFilter)
         if (activeMonthFilter !== null) {
@@ -6280,7 +6445,19 @@ async function startKweekApp() {
                 .some(value => typeof value === 'string' && value.toLowerCase().includes(q)));
         }
 
-        if (newestSeedsFirst) filtered = [...filtered].sort((a, b) => (Number(b.id) || 0) - (Number(a.id) || 0));
+        const indexBySeed = new Map(seeds.map((seed, index) => [seed, index]));
+        if (seedSortOrder === 'latest') {
+            filtered = [...filtered].sort((a, b) => {
+                const idA = Number(a.id);
+                const idB = Number(b.id);
+                if (Number.isFinite(idA) && Number.isFinite(idB) && idA !== idB) return idB - idA;
+                return (indexBySeed.get(b) ?? 0) - (indexBySeed.get(a) ?? 0);
+            });
+        } else if (seedSortOrder === 'name-asc') {
+            filtered = [...filtered].sort((a, b) => String(a.naam || '').localeCompare(String(b.naam || ''), 'nl', { sensitivity: 'base' }));
+        } else if (seedSortOrder === 'name-desc') {
+            filtered = [...filtered].sort((a, b) => String(b.naam || '').localeCompare(String(a.naam || ''), 'nl', { sensitivity: 'base' }));
+        }
         filteredSeedIdsForDetail = filtered.map(seed => String(seed.id));
         renderSeeds(filtered);
         const statusBanner = document.getElementById('seeds-context-banner');
@@ -6316,12 +6493,14 @@ async function startKweekApp() {
         applyFilters();
         showToast('Weergave automatisch opgeslagen.');
     });
-    const latestSeedsButton = document.getElementById('btn-latest-seeds');
-    if (latestSeedsButton) latestSeedsButton.onclick = () => {
-        newestSeedsFirst = !newestSeedsFirst;
-        latestSeedsButton.setAttribute('aria-pressed', String(newestSeedsFirst));
-        applyFilters();
-    };
+    const seedSortSelect = document.getElementById('seed-sort-select');
+    if (seedSortSelect) {
+        seedSortSelect.value = seedSortOrder;
+        seedSortSelect.addEventListener('change', () => {
+            seedSortOrder = seedSortSelect.value || 'latest';
+            applyFilters();
+        });
+    }
 
     window._resetAllFilters = () => {
         activeSeedSummary = 'all';
@@ -6332,11 +6511,8 @@ async function startKweekApp() {
         gardenStorage.removeItem('activeMonthFilter');
         if (searchInput) searchInput.value = '';
 
-        // Reset filter chip UI
-        filterChips.forEach(c => {
-            c.classList.remove('active');
-            if (c.dataset.filter === 'Alles') c.classList.add('active');
-        });
+        if (categoryFilterSelect) categoryFilterSelect.value = 'Alles';
+        if (seedGroupFilterSelect) seedGroupFilterSelect.value = '';
 
         const contextBanner = document.getElementById('seeds-context-banner');
         if (contextBanner) {
@@ -6720,7 +6896,7 @@ async function startKweekApp() {
 
     // Concepts stay on this device and never enter the garden/cloud payload.
     let seedDraftActive = false, wishDraftActive = false, restoringDraft = false, draftTurn = 0, wishDraftTurn = 0;
-    const seedDraftFields = ['naam', 'scientific-name', 'code', 'type', 'standplaats', 'water', 'status', 'sownAt', 'beschrijving', 'voeding', 'ervaringen', 'purchaseYear', 'shopLink'];
+    const seedDraftFields = ['naam', 'scientific-name', 'code', 'type', 'standplaats', 'water', 'buitenteelt-nl', 'buitenteelt-voorwaarden', 'kas-geschikt', 'plantafstand', 'tuinleven-waarde', 'status', 'sownAt', 'beschrijving', 'voeding', 'ervaringen', 'purchaseYear', 'shopLink'];
     const wishDraftFields = ['edit-wish-name', 'edit-wish-type', 'edit-wish-link', 'edit-wish-img-url', 'edit-wish-note'];
     const seedDraftKey = () => 'seed:' + (editingId ?? 'new');
     const wishDraftKey = () => 'wish:' + editingWishId;
@@ -6756,6 +6932,7 @@ async function startKweekApp() {
         restoringDraft = true;
         try {
             restoreFields(draft.values.fields);
+            updateBuitenteeltVoorwaardenVisibility();
             for (const [id, months] of Object.entries(draft.values.months || {})) {
                 if (!['zaaitijd-picker', 'oogsttijd-picker'].includes(id) || !Array.isArray(months)) continue;
                 document.querySelectorAll('#' + id + ' .month-picker-item').forEach(item => item.classList.toggle('active', months.includes(Number(item.dataset.monthIndex))));
@@ -6795,6 +6972,7 @@ async function startKweekApp() {
         restoringDraft = true;
         try {
             restoreFields(draft.values.fields);
+            updateBuitenteeltVoorwaardenVisibility();
             if (draft.assets?.image !== undefined) wishImageDraft = safeWishlistImageUrl(draft.assets.image) || null;
             const item = wishlist.find(item => String(item.id) === String(editingWishId));
             updateWishImgPreview(wishImageDraft ?? item?.image);
@@ -6914,6 +7092,8 @@ async function startKweekApp() {
     ]);
     const BACKUP_SEED_STANDPLAATSEN = new Set(['Zon', 'Halfschaduw', 'Schaduw', 'Kas', 'Binnen', 'Onbekend']);
     const BACKUP_SEED_WATERBEHOEFTES = new Set(['Laag', 'Gemiddeld', 'Hoog', 'Weinig', 'Veel', 'Onbekend']);
+    const BACKUP_SEED_BUITENTEELT = new Set(['', 'geschikt', 'onder voorwaarden', 'ongeschikt', 'onbekend']);
+    const BACKUP_SEED_KAS = new Set(['', 'ja', 'alleen voor opkweek', 'nee', 'onbekend']);
     const BACKUP_SEED_STATUSES = new Set(['Voorraad', 'Gezaaid', 'Groeit', 'Geoogst', 'Meerjarig', 'Wishlist']);
 
     function seedValidationError(index, field) {
@@ -6956,6 +7136,18 @@ async function startKweekApp() {
         for (const [field, fallback, allowedValues] of optionalStrings) {
             if (!hasBackupKey(seed, field)) normalized[field] = fallback;
             else if (typeof seed[field] !== 'string' || (allowedValues && !allowedValues.has(seed[field]))) {
+                throw seedValidationError(index, field);
+            }
+        }
+        const extraOptionalStrings = [
+            ['buitenteeltNL', BACKUP_SEED_BUITENTEELT],
+            ['buitenteeltVoorwaarden', null],
+            ['kasGeschikt', BACKUP_SEED_KAS],
+            ['plantafstand', null],
+            ['tuinlevenWaarde', null]
+        ];
+        for (const [field, allowedValues] of extraOptionalStrings) {
+            if (hasBackupKey(seed, field) && (typeof seed[field] !== 'string' || (allowedValues && !allowedValues.has(seed[field])))) {
                 throw seedValidationError(index, field);
             }
         }

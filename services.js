@@ -1310,6 +1310,53 @@
         if (centralKey) {
             const limitInput = panel.querySelector('#ai-budget-default');
             const budgetStatus = panel.querySelector('#ai-budget-admin-status');
+            const confirmDeleteUser = (account, onDeleted) => {
+                const dialog = document.createElement('dialog');
+                dialog.className = 'user-delete-dialog';
+                dialog.setAttribute('aria-labelledby', 'user-delete-title');
+                const titleEl = document.createElement('h3');
+                titleEl.id = 'user-delete-title';
+                titleEl.textContent = 'Account definitief verwijderen?';
+                const emailEl = document.createElement('p');
+                emailEl.className = 'user-delete-email';
+                emailEl.textContent = account.email || 'Onbekend e-mailadres';
+                const infoEl = document.createElement('p');
+                infoEl.className = 'service-note';
+                infoEl.textContent = 'Hiermee verdwijnen definitief de login, de opgeslagen cloudtuin, AI-gebruiksgegevens en geüploade cloudfoto’s van dit account.';
+                const errorEl = document.createElement('p');
+                errorEl.className = 'service-status';
+                errorEl.setAttribute('role', 'status');
+                const actions = document.createElement('div');
+                actions.className = 'user-delete-actions';
+                const cancelBtn = document.createElement('button');
+                cancelBtn.type = 'button';
+                cancelBtn.className = 'settings-secondary-button';
+                cancelBtn.textContent = 'Annuleren';
+                const confirmBtn = document.createElement('button');
+                confirmBtn.type = 'button';
+                confirmBtn.className = 'settings-danger-button user-delete-confirm';
+                confirmBtn.textContent = 'Definitief verwijderen';
+                cancelBtn.onclick = () => dialog.close();
+                confirmBtn.onclick = async () => {
+                    cancelBtn.disabled = confirmBtn.disabled = true;
+                    errorEl.textContent = 'Account verwijderen…';
+                    try {
+                        await request('user-management', { action: 'delete', userId: account.id });
+                        dialog.close();
+                        await onDeleted();
+                    } catch (error) {
+                        errorEl.textContent = error.message || 'Account verwijderen is niet gelukt.';
+                        cancelBtn.disabled = confirmBtn.disabled = false;
+                    }
+                };
+                actions.append(cancelBtn, confirmBtn);
+                dialog.append(titleEl, emailEl, infoEl, errorEl, actions);
+                dialog.addEventListener('close', () => dialog.remove(), { once: true });
+                dialog.addEventListener('click', event => { if (event.target === dialog) dialog.close(); });
+                document.body.appendChild(dialog);
+                dialog.showModal();
+                cancelBtn.focus();
+            };
             const renderBudget = async () => {
                 try {
                     const data = await request('ai-budget', { action: 'list' });
@@ -1340,6 +1387,17 @@
                         const resetPassword = document.createElement('button'); resetPassword.type = 'button'; resetPassword.className = 'settings-secondary-button'; resetPassword.textContent = 'Wachtwoord instellen';
                         resetPassword.onclick = async () => { const value = password.value; password.value = ''; if (value.length < 8) { budgetStatus.textContent = 'Gebruik een wachtwoord van minimaal 8 tekens.'; return; } try { resetPassword.disabled = true; await request('user-management', { action: 'reset-password', userId: account.id, password: value }); budgetStatus.textContent = 'Wachtwoord ingesteld.'; } catch (error) { budgetStatus.textContent = error.message; } finally { resetPassword.disabled = false; } };
                         accountRow.append(password, resetPassword, active);
+                        if (account.role !== 'admin' && account.id !== user?.id) {
+                            const deleteUser = document.createElement('button');
+                            deleteUser.type = 'button';
+                            deleteUser.className = 'settings-danger-button user-delete-button';
+                            deleteUser.textContent = 'Account verwijderen';
+                            deleteUser.onclick = () => confirmDeleteUser(account, async () => {
+                                await renderBudget();
+                                budgetStatus.textContent = 'Account definitief verwijderd.';
+                            });
+                            accountRow.append(deleteUser);
+                        }
                         row.append(head, meta, limitRow, accountRow); list.append(row);
                     }
                     budgetStatus.textContent = '';
