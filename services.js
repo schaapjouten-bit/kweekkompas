@@ -2,7 +2,8 @@
 (() => {
     const gardenStorage = window.KweekScope?.storage || localStorage;
     const isRegularUser = () => window.KweekScope?.role === 'user';
-    const isHostedAdmin = () => !isLoopback && window.KweekScope?.role === 'admin';
+    const isAdmin = () => window.KweekScope?.role === 'admin';
+    const isHostedAdmin = () => !isLoopback && isAdmin();
     const PREFS_KEY = 'kweekkompas_ai';
     const PROVIDER_MODELS_KEY = 'kweekkompas_ai_provider_models';
     const OPENAI_MODEL = 'gpt-5-mini';
@@ -48,7 +49,9 @@
         history.replaceState(history.state, '', authURL.pathname + authURL.search + authURL.hash);
         callbackPromise = (linkFailed ? Promise.reject(new Error('Deze accountlink is verlopen of niet bruikbaar. Vraag een nieuwe mail aan.')) : request('auth', body)).then(data => {
             accountVersion++; applyAccountSession(data); auto.setAccount(recovery ? null : user?.id, true); authMode = recovery ? 'password' : 'login';
-            authMessage = recovery ? 'Herstel-link verwerkt. Kies hieronder een nieuw wachtwoord.' : 'Je e-mailadres is bevestigd. Welkom terug bij KweekKompas. Je lokale tuin is behouden.';
+            authMessage = recovery
+                ? (body.type === 'invite' ? 'Welkom bij KweekKompas! Kies hieronder je wachtwoord om in te loggen.' : 'Herstel-link verwerkt. Kies hieronder een nieuw wachtwoord.')
+                : 'Je e-mailadres is bevestigd. Welkom terug bij KweekKompas. Je lokale tuin is behouden.';
         }).catch(error => { authMessage = error.message; confirmationPending = ['email', 'signup'].includes(body.type); });
         const openAccount = async () => {
             await callbackPromise;
@@ -163,8 +166,8 @@
         readPreferences();
         const button = document.getElementById('home-ai-provider');
         if (!button) return;
-        button.hidden = isRegularUser();
-        if (isRegularUser()) return;
+        button.hidden = !isAdmin();
+        if (!isAdmin()) return;
         button.onclick = () => {
             window.toggleSettingsPanel_REPAIR_V131();
             requestAnimationFrame(() => {
@@ -261,11 +264,12 @@
         </details>
     </details>`;
     function openLocalHelp() {
+        if (!isAdmin()) return;
         window.openSettingsSection?.('faq');
         requestAnimationFrame(() => { const help = document.getElementById('local-ai-help'); if (help) { help.open = true; help.scrollIntoView({ block: 'start' }); help.querySelector('summary').focus(); } });
     }
     function appendOllamaHelp(container, error) {
-        if (isRegularUser()) return;
+        if (!isAdmin()) return;
         if (!/^OLLAMA_/.test(error?.code || '')) return;
         const link = document.createElement('button'); link.type = 'button'; link.className = 'ollama-help-link'; link.textContent = 'Lees de installatiehulp'; link.onclick = openLocalHelp;
         container.append(document.createTextNode(' '), link);
@@ -308,21 +312,27 @@
     const userManagementHTML = () => window.KweekScope?.role !== 'admin' ? '' : `
         <section class="settings-page-section" id="settings-section-users" aria-label="Gebruikersbeheer" tabindex="-1">
             <p class="service-note">Maak accounts aan en beheer maandlimieten.</p>
-            <form id="user-create-form" class="service-form">
-                <label class="settings-field"><span>Naam</span><input id="user-create-name" maxlength="120" required autocomplete="off"></label>
-                <label class="settings-field"><span>E-mailadres</span><input id="user-create-email" type="email" maxlength="320" required autocomplete="off"></label>
-                <label class="settings-field"><span>Tijdelijk wachtwoord</span><input id="user-create-password" type="password" minlength="8" maxlength="1024" required autocomplete="new-password"></label>
-                <button class="settings-primary-button" type="submit">Gebruiker aanmaken</button>
-            </form>
-            <p id="user-management-status" class="service-status" role="status" aria-live="polite"></p>
-            <div id="ai-budget-users"></div>
+            <details class="user-create-details">
+                <summary>Nieuwe gebruiker aanmaken</summary>
+                <form id="user-create-form" class="service-form">
+                    <label class="settings-field"><span>Naam</span><input id="user-create-name" maxlength="120" required autocomplete="off"></label>
+                    <label class="settings-field"><span>E-mailadres</span><input id="user-create-email" type="email" maxlength="320" required autocomplete="off"></label>
+                    <label class="settings-field"><span>Tijdelijk wachtwoord (optioneel — laat leeg voor uitnodigingsmail)</span><input id="user-create-password" type="password" minlength="8" maxlength="1024" autocomplete="new-password"></label>
+                    <button id="user-create-submit" class="settings-primary-button" type="submit">Uitnodiging sturen</button>
+                </form>
+                <p id="user-management-status" class="service-status" role="status" aria-live="polite"></p>
+            </details>
+            <details class="user-list-details">
+                <summary id="user-list-summary">Gebruikers</summary>
+                <div id="ai-budget-users"></div>
+            </details>
             <p id="ai-budget-admin-status" class="service-status" role="status" aria-live="polite"></p>
         </section>`;
     const geminiLegacyKeyHTML = () => `<label id="gemini-legacy-key-field" class="${isLoopback ? 'gemini-legacy-key-option' : 'ai-profile-consent'}" hidden><input id="gemini-use-legacy-key" type="checkbox"><span>Mijn eerder opgeslagen Gemini-sleutel gebruiken</span></label>`;
-    const settingsHTML = () => isRegularUser() ? `
+    const settingsHTML = () => !isAdmin() ? `
         <section class="settings-page-section" id="settings-section-ai" aria-labelledby="settings-ai-title" tabindex="-1">
             <h3 id="settings-ai-title">AI-advies</h3>
-            <p id="ai-budget-remaining" class="service-note" role="status">AI-budget ophalen…</p>
+            <p id="ai-budget-remaining" class="service-note" role="status">${isRegularUser() ? 'AI-budget ophalen…' : 'Log in om AI-advies te gebruiken.'}</p>
             <label class="ai-profile-consent"><input id="ai-profile-consent" type="checkbox"><span>Mijn tuinprofiel gebruiken voor AI-advies</span></label>
             <p class="service-note ai-profile-note">Als je dit aanzet, worden klimaat, licht, tuinplek en ervaring meegestuurd voor advies. Je naam en foto blijven achterwege.</p>
             <p id="ai-save-status" class="service-status" role="status"></p>
@@ -1100,6 +1110,7 @@
         finally { busy = false; panel.querySelectorAll('#settings-section-cloud button').forEach(button => { button.disabled = false; }); updateLocalStatus(panel); }
     }
     const ACCOUNT_CHOICE = 'kweekkompas_account_choice';
+    const isLoginRequired = () => !user && !recovery && accountConfigured !== false && sessionStorage.getItem(ACCOUNT_CHOICE) !== 'local';
     let confirmationPending = false;
     let accountReturn = null;
     let accountDialog = null;
@@ -1125,9 +1136,9 @@
 <div class="account-links"><button type="button" id="account-forgot" class="account-link" data-auth-mode="reset">Wachtwoord vergeten</button><button type="button" id="account-resend" class="account-link" data-auth-mode="resend" hidden>Bevestigingsmail opnieuw sturen</button></div><button class="account-link account-return" type="button" id="cloud-return">Terug naar KweekKompas</button></div>`;
         document.body.append(panel); accountDialog = panel;
         panel.querySelector('#account-local').onclick = () => { sessionStorage.setItem(ACCOUNT_CHOICE, 'local'); closeAccount(); };
-        panel.querySelector('#account-close').onclick = () => { sessionStorage.setItem(ACCOUNT_CHOICE, 'chosen'); closeAccount(true); };
-        panel.addEventListener('cancel', event => { event.preventDefault(); sessionStorage.setItem(ACCOUNT_CHOICE, 'chosen'); closeAccount(true); });
-        panel.querySelector('#cloud-return').onclick = () => closeAccount(true);
+        panel.querySelector('#account-close').onclick = () => { if (!isLoginRequired()) closeAccount(true); };
+        panel.addEventListener('cancel', event => { event.preventDefault(); if (!isLoginRequired()) closeAccount(true); });
+        panel.querySelector('#cloud-return').onclick = () => { if (!isLoginRequired()) closeAccount(true); };
         panel.querySelectorAll('[data-start-mode]').forEach(button => button.onclick = () => openAccountPopup(button.dataset.startMode));
         panel.querySelectorAll('[data-auth-mode]').forEach(button => {
             button.onclick = () => {
@@ -1180,24 +1191,26 @@
         else if (document.querySelector('.settings-panel.open')) accountReturn = { section: 'account' };
         if (document.querySelector('.settings-panel.open')) window.toggleSettingsPanel_REPAIR_V131?.();
         const choice = mode === 'choice';
+        const required = isLoginRequired();
+        panel.classList.toggle('is-login-required', required);
+        panel.querySelector('#account-close').hidden = required;
+        panel.querySelector('#cloud-return').hidden = required;
         panel.querySelector('#account-choice').hidden = !choice;
         panel.querySelector('#account-form-area').hidden = choice;
-        if (!choice) { sessionStorage.setItem(ACCOUNT_CHOICE, 'chosen'); authMode = recovery ? 'password' : mode; renderAuthMode(panel); say('cloud-auth-status', authMessage, panel); }
+        if (!choice) { authMode = recovery ? 'password' : mode; renderAuthMode(panel); say('cloud-auth-status', authMessage, panel); }
         if (!panel.open) panel.showModal();
         (choice ? panel.querySelector('[data-start-mode="login"]') : panel.querySelector(authMode === 'password' ? '#cloud-password' : '#cloud-email')).focus();
     }
     async function startAccountChoice() {
         try {
             await refreshAccountSession();
-            auto.setAccount(recovery ? null : user?.id);
+            if (CLOUD_SYNC_ENABLED) auto.setAccount(recovery ? null : user?.id);
             if (recovery) openAccountPopup('password');
-            else if (!user && !sessionStorage.getItem(ACCOUNT_CHOICE) && !accountDialog?.open) openAccountPopup('choice');
+            else if (!user && accountConfigured !== false && sessionStorage.getItem(ACCOUNT_CHOICE) !== 'local' && !accountDialog?.open) openAccountPopup('login');
         } catch (error) { console.warn('Accountstart:', error.message); /* Local use remains available when account service is offline. */ }
     }
-    if (CLOUD_SYNC_ENABLED) {
-        if (document.readyState === 'loading') window.addEventListener('DOMContentLoaded', startAccountChoice, { once: true });
-        else startAccountChoice();
-    }
+    if (document.readyState === 'loading') window.addEventListener('DOMContentLoaded', startAccountChoice, { once: true });
+    else startAccountChoice();
     function renderAccountSettings(panel) {
         const status = panel.querySelector('#account-session-status');
         const login = panel.querySelector('#account-settings-login');
@@ -1250,6 +1263,7 @@
             applyAccountSession({ user: null }); cloud = null; conflictAccount = null;
             authMode = 'login'; accountConfigured = true;
             accountFeedback = 'Uitgelogd. Je lokale tuin is behouden.';
+            if (isLoginRequired()) openAccountPopup('login');
         } catch (error) {
             accountFeedback = `Uitloggen is niet gelukt: ${error.message}`;
         } finally {
@@ -1259,7 +1273,7 @@
     }
     async function mount(panel) {
         readPreferences();
-        if (isRegularUser()) {
+        if (!isAdmin()) {
             const changePassword = panel.querySelector('#account-change-password');
             if (changePassword) changePassword.onsubmit = async event => {
                 event.preventDefault();
@@ -1270,9 +1284,13 @@
                 catch (error) { say('account-password-status', error.message, panel); }
                 finally { button.disabled = false; }
             };
-            void request('ai-budget', { action: 'status' }).then(data => {
-                if (panel.isConnected) say('ai-budget-remaining', `AI-budget deze maand: ${data.remaining} van ${data.limit} aanvragen over.`, panel);
-            }).catch(() => { if (panel.isConnected) say('ai-budget-remaining', 'AI-budget is tijdelijk niet beschikbaar.', panel); });
+            if (isRegularUser()) {
+                void request('ai-budget', { action: 'status' }).then(data => {
+                    if (panel.isConnected) say('ai-budget-remaining', `AI-budget deze maand: ${data.remaining} van ${data.limit} aanvragen over.`, panel);
+                }).catch(() => { if (panel.isConnected) say('ai-budget-remaining', 'AI-budget is tijdelijk niet beschikbaar.', panel); });
+            } else {
+                say('ai-budget-remaining', 'Log in om AI-advies te gebruiken.', panel);
+            }
             const consent = panel.querySelector('#ai-profile-consent');
             if (consent) {
                 consent.checked = gardenStorage.getItem(PROFILE_AI_CONSENT_KEY) === 'true';
@@ -1364,6 +1382,8 @@
                     const fmt = value => Number(value || 0).toLocaleString('nl-NL');
                     limitInput.value = data.defaultLimit;
                     panel.querySelector('#ai-budget-total').textContent = `Deze maand: ${fmt(data.totalRequests)} aanvragen · ${fmt(data.totalInputTokens)} invoertokens · ${fmt(data.totalOutputTokens)} uitvoertokens.`;
+                    const listSummary = panel.querySelector('#user-list-summary');
+                    if (listSummary) listSummary.textContent = `Gebruikers (${data.users.length})`;
                     const list = panel.querySelector('#ai-budget-users'); list.replaceChildren();
                     for (const account of data.users) {
                         const row = document.createElement('div'); row.className = 'user-management-card';
@@ -1373,20 +1393,26 @@
                         head.append(title, badge);
                         const meta = document.createElement('p'); meta.className = 'user-management-meta service-note';
                         meta.textContent = `${fmt(account.used)} gebruikt, ${fmt(account.remaining)} over · ${fmt(account.inputTokens)} invoertokens · ${fmt(account.outputTokens)} uitvoertokens`;
-                        const limitRow = document.createElement('div'); limitRow.className = 'user-management-row';
-                        const input = document.createElement('input'); input.type = 'number'; input.min = '0'; input.max = '1000000'; input.step = '1'; input.value = account.limit; input.setAttribute('aria-label', `Maandlimiet ${account.email || 'gebruiker'}`);
+                        const limitRow = document.createElement('div'); limitRow.className = 'user-management-row user-management-limit-row';
+                        const input = document.createElement('input'); input.type = 'number'; input.className = 'user-limit-input'; input.min = '0'; input.max = '1000000'; input.step = '1'; input.value = account.limit; input.setAttribute('aria-label', `Maandlimiet ${account.email || 'gebruiker'}`);
                         const save = document.createElement('button'); save.type = 'button'; save.className = 'settings-secondary-button'; save.textContent = 'Limiet opslaan';
                         save.onclick = async () => { try { if (input.value.trim() === '') throw new Error('Vul een limiet in.'); await request('ai-budget', { action: 'set-limit', userId: account.id, limit: Number(input.value) }); await renderBudget(); budgetStatus.textContent = 'Maandlimiet opgeslagen.'; } catch (error) { budgetStatus.textContent = error.message; } };
-                        const reset = document.createElement('button'); reset.type = 'button'; reset.className = 'settings-secondary-button'; reset.textContent = 'Standaard gebruiken';
-                        reset.onclick = async () => { try { await request('ai-budget', { action: 'clear-limit', userId: account.id }); await renderBudget(); budgetStatus.textContent = 'Standaardlimiet hersteld.'; } catch (error) { budgetStatus.textContent = error.message; } };
-                        limitRow.append(input, save, reset);
-                        const accountRow = document.createElement('div'); accountRow.className = 'user-management-row';
-                        const active = document.createElement('button'); active.type = 'button'; active.className = 'settings-secondary-button'; active.textContent = account.active === false ? 'Activeren' : 'Deactiveren';
-                        active.onclick = async () => { const activate = account.active === false; try { active.disabled = true; await request('user-management', { action: 'set-active', userId: account.id, active: activate }); await renderBudget(); budgetStatus.textContent = activate ? 'Gebruiker geactiveerd.' : 'Gebruiker geblokkeerd.'; } catch (error) { budgetStatus.textContent = error.message; active.disabled = false; } };
+                        limitRow.append(input, save);
+
+                        const more = document.createElement('details'); more.className = 'user-management-more';
+                        const summary = document.createElement('summary'); summary.textContent = 'Account beheren';
+                        const moreBody = document.createElement('div'); moreBody.className = 'user-management-more-body';
+
+                        const passwordRow = document.createElement('div'); passwordRow.className = 'user-management-row';
                         const password = document.createElement('input'); password.type = 'password'; password.minLength = 8; password.maxLength = 1024; password.autocomplete = 'new-password'; password.placeholder = 'Nieuw tijdelijk wachtwoord'; password.setAttribute('aria-label', `Nieuw wachtwoord ${account.email || 'gebruiker'}`);
                         const resetPassword = document.createElement('button'); resetPassword.type = 'button'; resetPassword.className = 'settings-secondary-button'; resetPassword.textContent = 'Wachtwoord instellen';
                         resetPassword.onclick = async () => { const value = password.value; password.value = ''; if (value.length < 8) { budgetStatus.textContent = 'Gebruik een wachtwoord van minimaal 8 tekens.'; return; } try { resetPassword.disabled = true; await request('user-management', { action: 'reset-password', userId: account.id, password: value }); budgetStatus.textContent = 'Wachtwoord ingesteld.'; } catch (error) { budgetStatus.textContent = error.message; } finally { resetPassword.disabled = false; } };
-                        accountRow.append(password, resetPassword, active);
+                        passwordRow.append(password, resetPassword);
+
+                        const actionsRow = document.createElement('div'); actionsRow.className = 'user-management-row user-management-actions-row';
+                        const active = document.createElement('button'); active.type = 'button'; active.className = 'settings-secondary-button'; active.textContent = account.active === false ? 'Activeren' : 'Deactiveren';
+                        active.onclick = async () => { const activate = account.active === false; try { active.disabled = true; await request('user-management', { action: 'set-active', userId: account.id, active: activate }); await renderBudget(); budgetStatus.textContent = activate ? 'Gebruiker geactiveerd.' : 'Gebruiker geblokkeerd.'; } catch (error) { budgetStatus.textContent = error.message; active.disabled = false; } };
+                        actionsRow.append(active);
                         if (account.role !== 'admin' && account.id !== user?.id) {
                             const deleteUser = document.createElement('button');
                             deleteUser.type = 'button';
@@ -1396,9 +1422,11 @@
                                 await renderBudget();
                                 budgetStatus.textContent = 'Account definitief verwijderd.';
                             });
-                            accountRow.append(deleteUser);
+                            actionsRow.append(deleteUser);
                         }
-                        row.append(head, meta, limitRow, accountRow); list.append(row);
+                        moreBody.append(passwordRow, actionsRow);
+                        more.append(summary, moreBody);
+                        row.append(head, meta, limitRow, more); list.append(row);
                     }
                     budgetStatus.textContent = '';
                 } catch (error) { if (panel.isConnected) budgetStatus.textContent = error.message; }
@@ -1407,14 +1435,35 @@
                 try { if (limitInput.value.trim() === '') throw new Error('Vul een limiet in.'); await request('ai-budget', { action: 'set-default', limit: Number(limitInput.value) }); await renderBudget(); budgetStatus.textContent = 'Standaard maandlimiet opgeslagen.'; }
                 catch (error) { budgetStatus.textContent = error.message; }
             };
-            panel.querySelector('#user-create-form').onsubmit = async event => {
+            const createForm = panel.querySelector('#user-create-form');
+            const createPassword = panel.querySelector('#user-create-password');
+            const createSubmit = panel.querySelector('#user-create-submit');
+            if (createPassword && createSubmit) {
+                createPassword.addEventListener('input', () => {
+                    createSubmit.textContent = createPassword.value ? 'Gebruiker aanmaken' : 'Uitnodiging sturen';
+                });
+            }
+            createForm.onsubmit = async event => {
                 event.preventDefault();
-                const password = panel.querySelector('#user-create-password'); const value = password.value; password.value = '';
+                const value = createPassword.value; createPassword.value = '';
+                if (createSubmit) createSubmit.textContent = 'Uitnodiging sturen';
+                if (value && value.length < 8) {
+                    say('user-management-status', 'Gebruik een wachtwoord van minimaal 8 tekens of laat het veld leeg voor een uitnodigingsmail.', panel);
+                    return;
+                }
                 const button = event.currentTarget.querySelector('button'); button.disabled = true;
                 try {
-                    await request('user-management', { action: 'create', name: panel.querySelector('#user-create-name').value.trim(), email: panel.querySelector('#user-create-email').value.trim(), password: value });
+                    const name = panel.querySelector('#user-create-name').value.trim();
+                    const email = panel.querySelector('#user-create-email').value.trim();
+                    if (value) {
+                        await request('user-management', { action: 'create', name, email, password: value });
+                        say('user-management-status', 'Gebruiker aangemaakt.', panel);
+                    } else {
+                        await request('user-management', { action: 'invite', name, email });
+                        say('user-management-status', 'Uitnodigingsmail verstuurd.', panel);
+                    }
                     panel.querySelector('#user-create-name').value = ''; panel.querySelector('#user-create-email').value = '';
-                    say('user-management-status', 'Gebruiker aangemaakt.', panel); await renderBudget();
+                    await renderBudget();
                 } catch (error) { say('user-management-status', error.message, panel); }
                 finally { button.disabled = false; }
             };
@@ -1595,8 +1644,5 @@
         }
     }
     window.KweekServices = { settingsHTML, localHelpHTML, openLocalHelp, appendOllamaHelp, mount, removeSafetyBackup, updateDashboardProvider, requestAI };
-    const loadAccountSession = () => { void refreshAccountSession().catch(() => {}); };
-    if (document.readyState === 'loading') window.addEventListener('DOMContentLoaded', loadAccountSession, { once: true });
-    else loadAccountSession();
-    window.addEventListener('focus', () => { if (!busy && !savedPreferences()) loadAccountSession(); });
+    window.addEventListener('focus', () => { if (!busy && !savedPreferences()) void refreshAccountSession().catch(() => {}); });
 })();

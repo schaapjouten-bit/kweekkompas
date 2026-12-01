@@ -72,12 +72,15 @@ const { startFixtures } = require('./service-fixtures.cjs');
         await page.goto(base);
         await page.waitForFunction(() => window.openSettingsSection);
         await page.evaluate(() => window.openSettingsSection('users'));
-        await page.waitForSelector('#ai-budget-users .user-management-card');
-
+        await page.waitForSelector('#ai-budget-users .user-management-card', { state: 'attached' });
+        assert.equal(await page.locator('.user-list-details').evaluate(el => el.open), false);
+        await page.locator('.user-list-details > summary').click();
         assert.equal(await page.locator('#ai-budget-users .user-management-card').count(), 2);
 
-        // 1. Click 'Account verwijderen' -> check modal content -> click 'Annuleren'
+        // 1. Click 'Account verwijderen' inside 'Account beheren' -> check modal content -> click 'Annuleren'
         const firstCard = page.locator('#ai-budget-users .user-management-card', { hasText: 'test1@example.test' });
+        assert.equal(await firstCard.locator('.user-management-more').evaluate(el => el.open), false);
+        await firstCard.locator('.user-management-more summary').click();
         await firstCard.locator('.user-delete-button').click();
         await page.waitForSelector('.user-delete-dialog[open]');
 

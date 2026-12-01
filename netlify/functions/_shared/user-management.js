@@ -1,9 +1,14 @@
 const { createClient } = require('./lib/supabase-client.mjs');
-const { endpoint, readBody, reply, HttpError, env } = require('./lib/http');
+const { endpoint, readBody, reply, HttpError, headersOf, env } = require('./lib/http');
 const { authenticate } = require('./lib/supabase');
 const uuid = value => typeof value === 'string' && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(value);
 const validPassword = value => typeof value === 'string' && value.length >= 8 && value.length <= 1024;
 const PHOTO_BUCKET = 'kweekkompas-photos';
+function redirectURL(event) {
+    const origin = headersOf(event).origin;
+    if (env('KWEEK_LOCAL_DEV') === 'true' && /^http:\/\/(127\.0\.0\.1|localhost):\d+$/.test(origin)) return origin + '/';
+    return 'https://kweekkompas.netlify.app/';
+}
 
 async function removeUserStorageFiles(service, userId) {
     const storage = service.storage.from(PHOTO_BUCKET);
@@ -53,6 +58,20 @@ exports.handler = endpoint(async event => {
         const { error } = await admin.createUser({ email, password: body.password, email_confirm: true, user_metadata: { name }, app_metadata: { kweek_role: 'user' } });
         if (error) throw new HttpError(error.status === 422 || error.status === 400 ? 400 : 503, 'Het account kon niet worden aangemaakt. Controleer de gegevens en of het e-mailadres al bestaat.');
         return reply(200, { ok: true }, session.cookies);
+    }
+    if (body.action === 'invite') {
+        const name = typeof body.name === 'string' ? body.name.trim() : '';
+        const email = typeof body.email === 'string' ? body.email.trim() : '';
+        if (!name || name.length > 120 || email.length > 320 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw new HttpError(400, 'Vul een naam en geldig e-mailadres in.');
+        const invited = await admin.inviteUserByEmail(email, { data: { name }, redirectTo: redirectURL(event) });
+        if (invited.error) {
+            if (invited.error.status === 429) throw new HttpError(429, 'Er zijn te snel achter elkaar uitnodigingen verstuurd. Wacht even en probeer opnieuw.');
+            throw new HttpError(invited.error.status === 422 || invited.error.status === 400 ? 400 : 503, 'De uitnodigingsmail kon niet worden verstuurd. Controleer het e-mailadres of kijk of dit account al bestaat.');
+        }
+        if (invited.data?.user?.id) {
+            await admin.updateUserById(invited.data.user.id, { app_metadata: { kweek_role: 'user' } });
+        }
+        return reply(200, { ok: true, invited: true, message: 'Uitnodigingsmail verstuurd.' }, session.cookies);
     }
     if (!['set-active', 'reset-password', 'delete'].includes(body.action) || !uuid(body.userId)) throw new HttpError(400, 'Ongeldige gebruikersactie.');
     if (body.userId === session.user.id) {

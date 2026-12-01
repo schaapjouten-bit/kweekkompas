@@ -196,3 +196,61 @@ test('admin can delete a regular user and only their cloud snapshot and photos; 
         await fixture.stop();
     }
 });
+
+test('admin can invite a new user by email and non-admins are rejected', async () => {
+    const fixture = await startFixtures();
+    const oldFetch = global.fetch;
+    Object.assign(process.env, {
+        SUPABASE_URL: fixture.base,
+        SUPABASE_PUBLISHABLE_KEY: 'sb_publishable_fixture',
+        SUPABASE_SECRET_KEY: 'sb_secret_fixture',
+        KWEEK_LOCAL_DEV: 'true'
+    });
+
+    let role = 'user';
+    let inviteCall = null;
+    let roleUpdateCall = null;
+
+    global.fetch = async (url, options = {}) => {
+        const parsed = new URL(url);
+        const method = options.method || 'GET';
+        const body = options.body ? JSON.parse(options.body) : {};
+        if (parsed.pathname === '/auth/v1/user') {
+            return Response.json({ id: fixture.ids.a, email: 'admin@example.test', app_metadata: { kweek_role: role } });
+        }
+        if (parsed.pathname === '/auth/v1/invite' && method === 'POST') {
+            inviteCall = { body, redirectTo: parsed.searchParams.get('redirect_to') };
+            return Response.json({ user: { id: fixture.ids.b, email: body.email, user_metadata: body.data } });
+        }
+        if (parsed.pathname === `/auth/v1/admin/users/${fixture.ids.b}` && method === 'PUT') {
+            roleUpdateCall = body;
+            return Response.json({ id: fixture.ids.b, email: 'nieuw@example.test', app_metadata: body.app_metadata });
+        }
+        return oldFetch(url, options);
+    };
+
+    const event = body => ({
+        httpMethod: 'POST',
+        headers: { host: 'localhost:4173', origin: 'http://localhost:4173', cookie: `kk_access=${fixture.tokens.a}` },
+        body: JSON.stringify(body)
+    });
+
+    try {
+        assert.equal((await handler(event({ action: 'invite', name: 'Kees', email: 'kees@example.test' }))).statusCode, 403);
+        assert.equal(inviteCall, null);
+
+        role = 'admin';
+        const res = await handler(event({ action: 'invite', name: 'Kees', email: 'kees@example.test' }));
+        assert.equal(res.statusCode, 200);
+        const parsedRes = JSON.parse(res.body);
+        assert.equal(parsedRes.invited, true);
+        assert.equal(inviteCall.body.email, 'kees@example.test');
+        assert.deepEqual(inviteCall.body.data, { name: 'Kees' });
+        assert.equal(inviteCall.redirectTo, 'http://localhost:4173/');
+        assert.deepEqual(roleUpdateCall.app_metadata, { kweek_role: 'user' });
+    } finally {
+        global.fetch = oldFetch;
+        delete process.env.SUPABASE_SECRET_KEY;
+        await fixture.stop();
+    }
+});

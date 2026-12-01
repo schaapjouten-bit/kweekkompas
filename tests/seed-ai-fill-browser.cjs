@@ -247,6 +247,17 @@ const { startFixtures } = require('./service-fixtures.cjs');
         assert.equal(await page.inputValue('#plantafstand'), '30 cm eigen waarde');
         assert.equal(await page.inputValue('#type'), 'Kruid');
 
+        // Verwijderknopje naast Bewerk op detailpagina controleren
+        await page.click('#btn-submit-form');
+        await page.waitForSelector('#view-list:not(.hidden)');
+        await page.locator('.seed-card', { hasText: 'Basilicum Genovese' }).click();
+        await page.waitForSelector('#view-detail:not(.hidden)');
+        assert.equal(await page.locator('#btn-detail-delete').isVisible(), true);
+        page.once('dialog', d => d.accept());
+        await page.click('#btn-detail-delete');
+        await page.waitForSelector('#view-list:not(.hidden)');
+        assert.equal(await page.locator('.seed-card', { hasText: 'Basilicum Genovese' }).count(), 0);
+
         assert.deepEqual(errors, []);
         console.log('PASS: seed-ai-fill-browser checks geslaagd (aanvullen, opslaan/heropenen, opnieuw, nieuw zaad).');
     } finally {

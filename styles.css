@@ -8846,6 +8846,18 @@ body:has(#view-home:not(.hidden)) .toast-container .toast { position: relative; 
   transition: background-color 150ms ease, border-color 150ms ease;
 }
 #view-detail .btn-edit-detail { background: var(--primary-color); border-color: var(--primary-color); color: #fff; }
+#view-detail .btn-delete-detail {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-height: 44px; min-width: 44px; padding: 10px;
+  border: 1px solid var(--border-color); border-radius: 12px;
+  background: var(--card-background); color: var(--secondary-text); cursor: pointer;
+  transition: color 150ms ease, background-color 150ms ease, border-color 150ms ease;
+}
+#view-detail .btn-delete-detail:hover {
+  color: var(--error-color, #B33B3B);
+  border-color: color-mix(in srgb, var(--error-color, #B33B3B) 45%, var(--border-color));
+  background: color-mix(in srgb, var(--error-color, #B33B3B) 7%, var(--card-background));
+}
 #view-detail .btn-back:hover,
 #view-detail .btn-action-chip:hover { border-color: var(--accent-primary); background: var(--workspace-background); transform: none; }
 #view-detail .btn-edit-detail:hover { background: var(--primary-hover); border-color: var(--primary-hover); transform: none; box-shadow: none; }

@@ -3442,6 +3442,14 @@ async function startKweekApp() {
             if (seed) openEditView(seed);
         };
     }
+    const btnDetailDelete = document.getElementById('btn-detail-delete');
+    if (btnDetailDelete) {
+        btnDetailDelete.onclick = () => {
+            const seedId = viewDetail.dataset.currentSeedId;
+            const seed = seeds.find(s => String(s.id) === String(seedId));
+            if (seed) deleteSeedFromView(seed, btnDetailDelete);
+        };
+    }
 
     async function deleteSeedFromView(seed, button) {
         if (!seed || !confirm(`Weet je zeker dat je "${seed.naam}" wilt verwijderen?`)) return;

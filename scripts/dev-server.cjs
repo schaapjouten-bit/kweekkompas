@@ -5,6 +5,7 @@ const path = require('node:path');
 const { pathToFileURL } = require('node:url');
 const root = path.resolve(__dirname, '..');
 if (fs.existsSync(path.join(root, '.env'))) process.loadEnvFile(path.join(root, '.env'));
+if (fs.existsSync(path.join(root, '.env.keys.local'))) process.loadEnvFile(path.join(root, '.env.keys.local'));
 process.env.KWEEK_LOCAL_DEV = 'true';
 const pages = new Set(['index.html', 'account-storage.js', 'account-bootstrap.js', 'app-v132.js', 'plant-lifecycle.js', 'ai-contract.js', 'browser-ollama.js', 'cloud-data.js', 'photo-storage.js', 'auto-sync.js', 'local-backup.js', 'local-drafts.js', 'services.js', 'services.css', 'styles.css', 'calendar.css', 'onboarding.css', 'planner.css', 'wishlist.css']);
 const routes = new Set(['auth', 'cloud-sync', 'photo-access', 'photo-search', 'ai-config', 'ai-models', 'seed-info', 'tuinassistent', 'gemini-ai', 'gemini-free', 'central-ai-config', 'admin-personal-ai', 'ai-budget', 'user-management', 'product-search']);
