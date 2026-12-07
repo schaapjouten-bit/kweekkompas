@@ -328,6 +328,14 @@
             </details>
             <p id="ai-budget-admin-status" class="service-status" role="status" aria-live="polite"></p>
         </section>`;
+    const publicGardenExportHTML = () => `
+        <section class="settings-page-section" id="settings-section-public-garden" aria-labelledby="public-garden-title" tabindex="-1">
+            <div class="settings-section-heading"><div><p class="settings-section-eyebrow">Online tuin</p><h3 id="public-garden-title">Statische tuin exporteren</h3></div></div>
+            <p class="service-note">Download een losse, alleen-lezen website (.zip) met je zadenoverzicht, filters, volledige zadenpagina’s en fotogalerij (zonder functies en met noindex) om op een apart Netlify-account te zetten.</p>
+            <label class="settings-field"><span>Paginatitel</span><input id="public-garden-title-input" type="text" maxlength="80" value="Mijn Kweekkompas Tuin" autocomplete="off"></label>
+            <div class="service-actions"><button id="public-garden-export-btn" class="settings-primary-button" type="button">Download statische tuin (.zip)</button></div>
+            <p id="public-garden-export-status" class="service-status" role="status"></p>
+        </section>`;
     const geminiLegacyKeyHTML = () => `<label id="gemini-legacy-key-field" class="${isLoopback ? 'gemini-legacy-key-option' : 'ai-profile-consent'}" hidden><input id="gemini-use-legacy-key" type="checkbox"><span>Mijn eerder opgeslagen Gemini-sleutel gebruiken</span></label>`;
     const settingsHTML = () => !isAdmin() ? `
         <section class="settings-page-section" id="settings-section-ai" aria-labelledby="settings-ai-title" tabindex="-1">
@@ -398,6 +406,7 @@
         </section>
         ${centralAISettingsHTML()}
         ${userManagementHTML()}
+        ${publicGardenExportHTML()}
         ${accountSettingsHTML()}
         ${CLOUD_SYNC_ENABLED ? cloudSettingsHTML() : ''}`;
     function say(id, message, panel = document) {
@@ -1404,9 +1413,41 @@
         };
     }
 
+    function mountPublicGardenExport(panel) {
+        if (!isAdmin()) return;
+        const btn = panel.querySelector('#public-garden-export-btn');
+        const titleInput = panel.querySelector('#public-garden-title-input');
+        const status = panel.querySelector('#public-garden-export-status');
+        if (!btn || !status) return;
+        btn.onclick = async () => {
+            btn.disabled = true;
+            status.textContent = 'Tuin en foto’s inpakken…';
+            try {
+                if (!window.KweekLocalData?.captureCloud || !window.KweekGardenExport?.downloadStaticGardenZip) {
+                    throw new Error('Exportmodule is nog niet geladen.');
+                }
+                const payload = await window.KweekLocalData.captureCloud();
+                const seeds = Array.isArray(payload?.seeds) ? payload.seeds : [];
+                if (!seeds.length) {
+                    status.textContent = 'Er zijn nog geen zaden om te exporteren.';
+                    return;
+                }
+                const title = titleInput?.value?.trim() || 'Mijn Kweekkompas Tuin';
+                const result = window.KweekGardenExport.downloadStaticGardenZip(seeds, { title });
+                const mb = (result.byteLength / (1024 * 1024)).toFixed(2);
+                status.textContent = `Klaar: ${result.seedCount} zaden en ${result.photoCount} foto’s ingepakt (${mb} MB) — upload de .zip naar Netlify.`;
+            } catch (error) {
+                status.textContent = error?.message || 'Exporteren is niet gelukt.';
+            } finally {
+                btn.disabled = false;
+            }
+        };
+    }
+
     async function mount(panel) {
         readPreferences();
         mountAboutSection(panel);
+        mountPublicGardenExport(panel);
         if (!isAdmin()) {
             const changePassword = panel.querySelector('#account-change-password');
             if (changePassword) changePassword.onsubmit = async event => {
