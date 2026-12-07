@@ -71,14 +71,14 @@
 }
 
 .onboarding-brand strong {
-  font-size: 15px;
+  font-size: 0.9375rem;
   letter-spacing: -0.02em;
 }
 
 .onboarding-brand small {
   margin-top: 2px;
   color: var(--secondary-text, var(--text-muted));
-  font-size: 11px;
+  font-size: 0.6875rem;
 }
 
 .onboarding-progress {
@@ -90,7 +90,7 @@
 
 .onboarding-progress-label {
   color: var(--primary-text, var(--text-main));
-  font-size: 11px;
+  font-size: 0.6875rem;
   font-weight: 700;
   text-align: right;
 }
@@ -116,7 +116,7 @@
   display: flex;
   justify-content: space-between;
   gap: 10px;
-  font-size: 10px;
+  font-size: 0.625rem;
 }
 
 .onboarding-progress-names .is-current {
@@ -146,7 +146,7 @@
 .onboarding-eyebrow {
   margin: 0;
   color: var(--accent-primary, var(--primary-color));
-  font-size: 11px;
+  font-size: 0.6875rem;
   font-weight: 750;
   letter-spacing: 0.1em;
   text-transform: uppercase;
@@ -156,7 +156,7 @@
   max-width: 620px;
   margin: 0;
   color: var(--primary-text, var(--text-main));
-  font-size: clamp(24px, 3.5vw, 34px);
+  font-size: clamp(1.5rem, 3.5vw, 2.125rem);
   font-weight: 700;
   letter-spacing: -0.045em;
   line-height: 1.12;
@@ -166,7 +166,7 @@
   max-width: 610px;
   margin: -5px 0 0;
   color: var(--secondary-text, var(--text-muted));
-  font-size: 14px;
+  font-size: 0.875rem;
   line-height: 1.6;
 }
 
@@ -179,7 +179,7 @@
   background: var(--surface-block, #f3f4ed);
   border: 1px solid var(--border-color);
   border-radius: 13px;
-  font-size: 12px;
+  font-size: 0.75rem;
   line-height: 1.5;
 }
 
@@ -222,7 +222,7 @@
   border-radius: 12px;
   cursor: pointer;
   font: inherit;
-  font-size: 13px;
+  font-size: 0.8125rem;
   font-weight: 700;
   line-height: 1.25;
   text-align: center;
@@ -270,14 +270,14 @@
   margin-bottom: 4px;
   padding: 0;
   color: var(--primary-text, var(--text-main));
-  font-size: 14px;
+  font-size: 0.875rem;
   font-weight: 700;
 }
 
 .onboarding-section-hint {
   margin: 0 0 10px;
   color: var(--secondary-text, var(--text-muted));
-  font-size: 11px;
+  font-size: 0.6875rem;
 }
 
 .onboarding-choice-grid {
@@ -316,7 +316,7 @@
   border-radius: 13px;
   cursor: pointer;
   font: inherit;
-  font-size: 12px;
+  font-size: 0.75rem;
   font-weight: 650;
   line-height: 1.35;
   text-align: left;
@@ -361,7 +361,7 @@
   justify-content: center;
   gap: 6px;
   padding: 9px 6px;
-  font-size: 10px;
+  font-size: 0.625rem;
   text-align: center;
 }
 
@@ -387,7 +387,7 @@
   border-radius: 4px;
   cursor: pointer;
   font: inherit;
-  font-size: 11px;
+  font-size: 0.6875rem;
   text-decoration: underline;
   text-underline-offset: 2px;
 }
@@ -406,7 +406,7 @@
 }
 
 .onboarding-primary-place label {
-  font-size: 12px;
+  font-size: 0.75rem;
   font-weight: 700;
 }
 
@@ -419,13 +419,13 @@
   border: 1px solid var(--border-color);
   border-radius: 9px;
   font: inherit;
-  font-size: 12px;
+  font-size: 0.75rem;
 }
 
 .onboarding-primary-place small {
   grid-column: 2;
   color: var(--secondary-text, var(--text-muted));
-  font-size: 10px;
+  font-size: 0.625rem;
 }
 
 .onboarding-step-actions {
@@ -471,13 +471,13 @@
 
 .onboarding-summary-row dt {
   color: var(--secondary-text, var(--text-muted));
-  font-size: 11px;
+  font-size: 0.6875rem;
 }
 
 .onboarding-summary-row dd {
   margin: 0;
   color: var(--primary-text, var(--text-main));
-  font-size: 12px;
+  font-size: 0.75rem;
   font-weight: 650;
   text-align: right;
 }
@@ -550,12 +550,12 @@
   }
 
   .onboarding-brand strong {
-    font-size: 13px;
+    font-size: 0.8125rem;
   }
 
   .onboarding-brand small {
     max-width: 125px;
-    font-size: 9px;
+    font-size: 0.5625rem;
   }
 
   .onboarding-progress {
@@ -565,12 +565,12 @@
   }
 
   .onboarding-progress-label {
-    font-size: 10px;
+    font-size: 0.625rem;
   }
 
   .onboarding-progress-names {
     gap: 5px;
-    font-size: 8px;
+    font-size: 0.5rem;
   }
 
   .onboarding-content {
@@ -582,7 +582,7 @@
   }
 
   .onboarding-intro {
-    font-size: 13px;
+    font-size: 0.8125rem;
   }
 
   .onboarding-choice-columns {
@@ -593,7 +593,7 @@
     min-height: 61px;
     gap: 7px;
     padding: 9px 8px;
-    font-size: 11px;
+    font-size: 0.6875rem;
   }
 
   .onboarding-choice-card svg {
@@ -606,7 +606,7 @@
     min-height: 75px;
     gap: 5px;
     padding: 7px 4px;
-    font-size: 9px;
+    font-size: 0.5625rem;
   }
 
   .onboarding-small-card svg {
@@ -651,11 +651,11 @@
   }
 
   .onboarding-choice-card {
-    font-size: 12px;
+    font-size: 0.75rem;
   }
 
   .onboarding-small-card {
-    font-size: 10px;
+    font-size: 0.625rem;
   }
 
   .onboarding-primary-place {
@@ -670,7 +670,7 @@
   .onboarding-button {
     min-height: 44px;
     padding: 10px 12px;
-    font-size: 12px;
+    font-size: 0.75rem;
   }
 }
 

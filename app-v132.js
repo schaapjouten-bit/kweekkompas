@@ -540,7 +540,7 @@ window.openSettingsModal = function(html) {
 
   modal.innerHTML = `
     <div class="modal-content" style="max-width: 440px; width: 90%; margin: auto; background: #1E201E; border-radius: 16px; overflow: hidden; display: flex; flex-direction: column; max-height: 90vh; border: 1px solid rgba(255,255,255,0.05); box-shadow: 0 20px 40px rgba(0,0,0,0.5); position: relative;">
-      <button class="modal-close-btn" style="position: absolute; top: 12px; right: 12px; background: rgba(255,255,255,0.05); border: none; border-radius: 50%; width: 32px; height: 32px; display: flex; align-items: center; justify-content: center; font-size: 16px; color: #D1D5DB; cursor: pointer; z-index: 10;" onclick="document.getElementById('settings-generic-modal').remove()">✕</button>
+      <button class="modal-close-btn" style="position: absolute; top: 12px; right: 12px; background: rgba(255,255,255,0.05); border: none; border-radius: 50%; width: 32px; height: 32px; display: flex; align-items: center; justify-content: center; font-size: 1rem; color: #D1D5DB; cursor: pointer; z-index: 10;" onclick="document.getElementById('settings-generic-modal').remove()">✕</button>
       <div class="modal-body" style="padding: 24px 16px; overflow-y: auto;">
         ${html}
       </div>
@@ -609,8 +609,10 @@ function applySettingsPanelValues(panel) {
     panel.querySelectorAll('[data-layout-choice]').forEach(button => {
         const active = button.dataset.layoutChoice === layout;
         button.classList.toggle('active', active);
-        button.style.background = active ? 'rgba(255,255,255,0.12)' : 'transparent';
+        button.setAttribute('aria-pressed', active ? 'true' : 'false');
     });
+
+    applyAppFontScale(getAppFontScale(), panel);
 }
 
 function bindSettingsProfileControls(panel) {
@@ -708,7 +710,7 @@ function getProfileHTML() {
     <div style="display: flex; flex-direction: column; gap: 16px;">
 
       <div style="text-align:center; margin-bottom: 8px;">
-        <h2 style="margin: 0; font-size: 24px; font-weight: 800; letter-spacing: -0.5px; color: var(--text-main);">Jouw profiel</h2>
+        <h2 style="margin: 0; font-size: 1.5rem; font-weight: 800; letter-spacing: -0.5px; color: var(--text-main);">Jouw profiel</h2>
       </div>
 
       <!-- FOTO / AVATAR TOOL -->
@@ -723,19 +725,19 @@ function getProfileHTML() {
                  style="position: absolute; width: 100%; height: 100%; object-fit: cover; pointer-events: none; transform: scale(1) translate(0px, 0px); transition: transform 0.1s ease-out; transform-origin: center;">
           </div>
           <div onclick="document.getElementById('profile-photo-upload').click()"
-               style="position: absolute; z-index: 10; bottom: 4px; right: 4px; background: #648166; width: 32px; height: 32px; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: white; font-size: 14px; border: 3px solid #1E201E; box-shadow: 0 4px 10px rgba(0,0,0,0.3); cursor: pointer;">✏️</div>
+               style="position: absolute; z-index: 10; bottom: 4px; right: 4px; background: #648166; width: 32px; height: 32px; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: white; font-size: 0.875rem; border: 3px solid #1E201E; box-shadow: 0 4px 10px rgba(0,0,0,0.3); cursor: pointer;">✏️</div>
         </div>
 
         <!-- ZOOM CONTROLS -->
         <div style="width: 160px; display: flex; flex-direction: column; gap: 4px;">
-          <div style="display: flex; justify-content: space-between; font-size: 11px; opacity: 0.6; color: #fff;">
+          <div style="display: flex; justify-content: space-between; font-size: 0.6875rem; opacity: 0.6; color: #fff;">
             <span>Zoom</span>
             <span id="zoom-value">100%</span>
           </div>
           <input id="profile-modal-zoom" type="range" min="1" max="3" step="0.05" value="1"
                  style="width: 100%; accent-color: #648166; cursor: pointer;"
                  oninput="window.handleAvatarZoom(this.value)">
-          <p style="font-size: 10px; opacity: 0.4; text-align: center; margin-top: 4px;">Sleep de foto om te verplaatsen</p>
+          <p style="font-size: 0.625rem; opacity: 0.4; text-align: center; margin-top: 4px;">Sleep de foto om te verplaatsen</p>
         </div>
 
         <input type="file" id="profile-photo-upload" accept="image/*" style="display:none;" onchange="window.handleProfilePhotoUpload(event)">
@@ -743,14 +745,14 @@ function getProfileHTML() {
 
       <!-- NAAM -->
       <div style="display: flex; flex-direction: column; gap: 6px;">
-        <label style="font-size: 13px; font-weight: 600; color: var(--text-muted);">Jouw Naam</label>
-        <input id="profile-modal-name" type="text" value="" placeholder="Hoe mogen we je noemen?" oninput="window.saveProfileField('name', this.value)" style="padding: 14px; border-radius: 12px; border: 1px solid var(--border-color); background: var(--surface-color); color: var(--text-main); font-size: 15px; font-family: inherit;">
+        <label style="font-size: 0.8125rem; font-weight: 600; color: var(--text-muted);">Jouw Naam</label>
+        <input id="profile-modal-name" type="text" value="" placeholder="Hoe mogen we je noemen?" oninput="window.saveProfileField('name', this.value)" style="padding: 14px; border-radius: 12px; border: 1px solid var(--border-color); background: var(--surface-color); color: var(--text-main); font-size: 0.9375rem; font-family: inherit;">
       </div>
 
       <!-- ERVARING -->
       <div style="display: flex; flex-direction: column; gap: 6px;">
-        <label style="font-size: 13px; font-weight: 600; color: var(--text-muted);">Ervaring</label>
-        <select id="profile-modal-experience" onchange="window.saveProfileField('experience', this.value)" style="padding: 14px; border-radius: 12px; border: 1px solid var(--border-color); background: var(--surface-color); color: var(--text-main); font-size: 15px; font-family: inherit; appearance: none; position: relative;">
+        <label style="font-size: 0.8125rem; font-weight: 600; color: var(--text-muted);">Ervaring</label>
+        <select id="profile-modal-experience" onchange="window.saveProfileField('experience', this.value)" style="padding: 14px; border-radius: 12px; border: 1px solid var(--border-color); background: var(--surface-color); color: var(--text-main); font-size: 0.9375rem; font-family: inherit; appearance: none; position: relative;">
           <option value="Beginner">Beginner (Startende tuinder)</option>
           <option value="Gemiddeld">Gemiddeld (Al oogst gehad)</option>
           <option value="Expert">Expert (Groene vingers)</option>
@@ -760,8 +762,8 @@ function getProfileHTML() {
 
       <!-- ZONE -->
       <div style="display: flex; flex-direction: column; gap: 6px;">
-        <label style="font-size: 13px; font-weight: 600; color: var(--text-muted);">Klimaatzone</label>
-        <select id="profile-modal-climate" onchange="window.saveProfileField('climate', this.value)" style="padding: 14px; border-radius: 12px; border: 1px solid var(--border-color); background: var(--surface-color); color: var(--text-main); font-size: 15px; font-family: inherit; appearance: none;">
+        <label style="font-size: 0.8125rem; font-weight: 600; color: var(--text-muted);">Klimaatzone</label>
+        <select id="profile-modal-climate" onchange="window.saveProfileField('climate', this.value)" style="padding: 14px; border-radius: 12px; border: 1px solid var(--border-color); background: var(--surface-color); color: var(--text-main); font-size: 0.9375rem; font-family: inherit; appearance: none;">
           <option value="Nederland (Zeeklimaat)">Nederland / België (Zeeklimaat)</option>
           <option value="Warm (Subtropisch)">Warm / Kas (Subtropisch)</option>
           <option value="Koud (Continentaal)">Koud (Continentaal)</option>
@@ -770,8 +772,8 @@ function getProfileHTML() {
 
       <!-- EENHEDEN -->
       <div style="display: flex; flex-direction: column; gap: 6px; margin-bottom: 8px;">
-        <label style="font-size: 13px; font-weight: 600; color: var(--text-muted);">Eenheden</label>
-        <select id="profile-modal-units" onchange="window.saveProfileField('units', this.value)" style="padding: 14px; border-radius: 12px; border: 1px solid var(--border-color); background: var(--surface-color); color: var(--text-main); font-size: 15px; font-family: inherit; appearance: none;">
+        <label style="font-size: 0.8125rem; font-weight: 600; color: var(--text-muted);">Eenheden</label>
+        <select id="profile-modal-units" onchange="window.saveProfileField('units', this.value)" style="padding: 14px; border-radius: 12px; border: 1px solid var(--border-color); background: var(--surface-color); color: var(--text-main); font-size: 0.9375rem; font-family: inherit; appearance: none;">
           <option value="Metric">Metrisch (cm / °C)</option>
           <option value="Imperial">Imperiaal (inch / °F)</option>
         </select>
@@ -779,8 +781,8 @@ function getProfileHTML() {
 
       <!-- TYPE TUIN -->
       <div style="display: flex; flex-direction: column; gap: 6px;">
-        <label style="font-size: 13px; font-weight: 600; color: var(--text-muted);">Type Tuin</label>
-        <select id="profile-modal-garden-type" onchange="window.saveProfileField('gardenType', this.value)" style="padding: 14px; border-radius: 12px; border: 1px solid var(--border-color); background: var(--surface-color); color: var(--text-main); font-size: 15px; font-family: inherit; appearance: none;">
+        <label style="font-size: 0.8125rem; font-weight: 600; color: var(--text-muted);">Type Tuin</label>
+        <select id="profile-modal-garden-type" onchange="window.saveProfileField('gardenType', this.value)" style="padding: 14px; border-radius: 12px; border: 1px solid var(--border-color); background: var(--surface-color); color: var(--text-main); font-size: 0.9375rem; font-family: inherit; appearance: none;">
           <option value="Moestuin">Moestuin</option>
           <option value="Achtertuin">Achtertuin</option>
           <option value="Balkon">Balkon</option>
@@ -790,7 +792,7 @@ function getProfileHTML() {
         </select>
       </div>
 
-      <button onclick="document.getElementById('settings-generic-modal').remove()" style="margin-top: 16px; width: 100%; border-radius: 12px; padding: 14px; background: #648166; color: white; border: none; font-weight: bold; font-size: 15px; cursor: pointer;">Opslaan & Sluiten</button>
+      <button onclick="document.getElementById('settings-generic-modal').remove()" style="margin-top: 16px; width: 100%; border-radius: 12px; padding: 14px; background: #648166; color: white; border: none; font-weight: bold; font-size: 0.9375rem; cursor: pointer;">Opslaan & Sluiten</button>
     </div>
   `;
 }
@@ -994,18 +996,18 @@ function getAboutHTML() {
       <!-- ICON GRAPHIC -->
       <div style="position: relative; width: 80px; height: 80px; display: flex; align-items: center; justify-content: center; margin-bottom: 16px;">
         <div style="position: absolute; width: 140px; height: 100px;">
-          <span style="position: absolute; top: 10%; left: 0px; color: #5B8A61; font-size: 12px;">✦</span>
-          <span style="position: absolute; top: 5%; right: 10%; color: #5B8A61; font-size: 8px;">✦</span>
-          <span style="position: absolute; bottom: 20%; left: 15%; color: #5B8A61; font-size: 8px;">✦</span>
-          <span style="position: absolute; bottom: 10%; right: -10px; color: #5B8A61; font-size: 12px;">✦</span>
+          <span style="position: absolute; top: 10%; left: 0px; color: #5B8A61; font-size: 0.75rem;">✦</span>
+          <span style="position: absolute; top: 5%; right: 10%; color: #5B8A61; font-size: 0.5rem;">✦</span>
+          <span style="position: absolute; bottom: 20%; left: 15%; color: #5B8A61; font-size: 0.5rem;">✦</span>
+          <span style="position: absolute; bottom: 10%; right: -10px; color: #5B8A61; font-size: 0.75rem;">✦</span>
         </div>
 
         <div style="width: 72px; height: 72px; border-radius: 50%; border: 2px solid #5B8A61; display: flex; align-items: center; justify-content: center; background: rgba(91, 138, 97, 0.1); position: relative; z-index: 2;">
-          <span style="font-size: 32px;">🌱</span>
+          <span style="font-size: 2rem;">🌱</span>
         </div>
       </div>
 
-      <h2 style="margin: 0; font-size: 24px; font-weight: 800; letter-spacing: -0.5px; margin-bottom: 16px; color: #fff;">Over de app</h2>
+      <h2 style="margin: 0; font-size: 1.5rem; font-weight: 800; letter-spacing: -0.5px; margin-bottom: 16px; color: #fff;">Over de app</h2>
 
       <!-- Green Separator -->
       <div style="width: 24px; height: 3px; background: #648166; border-radius: 4px; margin-bottom: 32px;"></div>
@@ -1014,24 +1016,24 @@ function getAboutHTML() {
 
         <div>
           <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 8px; color: #7DBA84;">
-            <span style="font-size: 16px;">🌱</span>
-            <strong style="font-size: 15px;">Over KweekKompas</strong>
+            <span style="font-size: 1rem;">🌱</span>
+            <strong style="font-size: 0.9375rem;">Over KweekKompas</strong>
           </div>
-          <p style="margin: 0; font-size: 14px; color: #D1D5DB; line-height: 1.5;">KweekKompas helpt je simpel en overzichtelijk bij het plannen, zaaien en verzorgen van je planten.</p>
-          <p style="margin: 8px 0 0 0; font-size: 13px; color: #9CA3AF; font-style: italic;">Altijd weten wat je wanneer moet doen — zonder gedoe.</p>
+          <p style="margin: 0; font-size: 0.875rem; color: #D1D5DB; line-height: 1.5;">KweekKompas helpt je simpel en overzichtelijk bij het plannen, zaaien en verzorgen van je planten.</p>
+          <p style="margin: 8px 0 0 0; font-size: 0.8125rem; color: #9CA3AF; font-style: italic;">Altijd weten wat je wanneer moet doen — zonder gedoe.</p>
         </div>
 
         <div>
           <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 8px; color: #7DBA84;">
-            <span style="font-size: 16px;">🔒</span>
-            <strong style="font-size: 15px;">Jouw gegevens</strong>
+            <span style="font-size: 1rem;">🔒</span>
+            <strong style="font-size: 0.9375rem;">Jouw gegevens</strong>
           </div>
-          <p style="margin: 0; font-size: 14px; color: #D1D5DB; line-height: 1.5;">Je gegevens worden automatisch op dit apparaat opgeslagen. Een account is niet nodig. Cloud-synchronisatie gebeurt alleen op jouw verzoek.</p>
+          <p style="margin: 0; font-size: 0.875rem; color: #D1D5DB; line-height: 1.5;">Je gegevens worden automatisch op dit apparaat opgeslagen. Een account is niet nodig. Cloud-synchronisatie gebeurt alleen op jouw verzoek.</p>
         </div>
 
       </div>
 
-      <button onclick="document.getElementById('settings-generic-modal').remove()" style="margin-top: 40px; width: 100%; border-radius: 12px; padding: 14px; background: #648166; color: white; border: none; font-weight: 700; font-size: 15px; cursor: pointer;">Begrepen</button>
+      <button onclick="document.getElementById('settings-generic-modal').remove()" style="margin-top: 40px; width: 100%; border-radius: 12px; padding: 14px; background: #648166; color: white; border: none; font-weight: 700; font-size: 0.9375rem; cursor: pointer;">Begrepen</button>
 
     </div>
   `;
@@ -1087,18 +1089,18 @@ function getFAQHTML() {
       <!-- ICON GRAPHIC -->
       <div style="position: relative; width: 80px; height: 80px; display: flex; align-items: center; justify-content: center; margin-bottom: 16px;">
         <div style="position: absolute; width: 140px; height: 100px;">
-          <span style="position: absolute; top: 10%; left: 0px; color: #5B8A61; font-size: 12px;">✦</span>
-          <span style="position: absolute; top: 5%; right: 10%; color: #5B8A61; font-size: 8px;">✦</span>
-          <span style="position: absolute; bottom: 20%; left: 15%; color: #5B8A61; font-size: 8px;">✦</span>
-          <span style="position: absolute; bottom: 10%; right: -10px; color: #5B8A61; font-size: 12px;">✦</span>
+          <span style="position: absolute; top: 10%; left: 0px; color: #5B8A61; font-size: 0.75rem;">✦</span>
+          <span style="position: absolute; top: 5%; right: 10%; color: #5B8A61; font-size: 0.5rem;">✦</span>
+          <span style="position: absolute; bottom: 20%; left: 15%; color: #5B8A61; font-size: 0.5rem;">✦</span>
+          <span style="position: absolute; bottom: 10%; right: -10px; color: #5B8A61; font-size: 0.75rem;">✦</span>
         </div>
 
         <div style="width: 72px; height: 72px; border-radius: 50%; border: 2px solid #5B8A61; display: flex; align-items: center; justify-content: center; background: rgba(91, 138, 97, 0.1); position: relative; z-index: 2;">
-          <span style="font-size: 32px;">❓</span>
+          <span style="font-size: 2rem;">❓</span>
         </div>
       </div>
 
-      <h2 style="margin: 0; font-size: 24px; font-weight: 800; letter-spacing: -0.5px; margin-bottom: 16px; color: #fff;">Veelgestelde vragen</h2>
+      <h2 style="margin: 0; font-size: 1.5rem; font-weight: 800; letter-spacing: -0.5px; margin-bottom: 16px; color: #fff;">Veelgestelde vragen</h2>
 
       <!-- Green Separator -->
       <div style="width: 24px; height: 3px; background: #648166; border-radius: 4px; margin-bottom: 32px;"></div>
@@ -1107,31 +1109,31 @@ function getFAQHTML() {
 
         <div class="faq-item">
           <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 8px; color: #7DBA84;">
-            <span style="font-size: 16px;">🌱</span>
-            <strong style="font-size: 15px;">Hoe werkt de app?</strong>
+            <span style="font-size: 1rem;">🌱</span>
+            <strong style="font-size: 0.9375rem;">Hoe werkt de app?</strong>
           </div>
-          <p style="margin: 0; font-size: 14px; color: #D1D5DB; line-height: 1.5;">Voeg je zaden toe, bekijk wat je wanneer kunt zaaien en volg je taken via de planner en kalender.</p>
+          <p style="margin: 0; font-size: 0.875rem; color: #D1D5DB; line-height: 1.5;">Voeg je zaden toe, bekijk wat je wanneer kunt zaaien en volg je taken via de planner en kalender.</p>
         </div>
 
         <div class="faq-item">
           <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 8px; color: #7DBA84;">
-            <span style="font-size: 16px;">💾</span>
-            <strong style="font-size: 15px;">Worden mijn gegevens opgeslagen?</strong>
+            <span style="font-size: 1rem;">💾</span>
+            <strong style="font-size: 0.9375rem;">Worden mijn gegevens opgeslagen?</strong>
           </div>
-          <p style="margin: 0; font-size: 14px; color: #D1D5DB; line-height: 1.5;">Ja, automatisch op dit apparaat. Als je inlogt en Automatisch synchroniseren aanzet, wordt ook een cloudkopie bijgehouden.</p>
+          <p style="margin: 0; font-size: 0.875rem; color: #D1D5DB; line-height: 1.5;">Ja, automatisch op dit apparaat. Als je inlogt en Automatisch synchroniseren aanzet, wordt ook een cloudkopie bijgehouden.</p>
         </div>
 
         <div class="faq-item">
           <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 8px; color: #7DBA84;">
-            <span style="font-size: 16px;">📥</span>
-            <strong style="font-size: 15px;">Kan ik een backup maken?</strong>
+            <span style="font-size: 1rem;">📥</span>
+            <strong style="font-size: 0.9375rem;">Kan ik een backup maken?</strong>
           </div>
-          <p style="margin: 0; font-size: 14px; color: #D1D5DB; line-height: 1.5;">Ja. Via Data & Opslag kun je je gegevens exporteren en later weer herstellen.</p>
+          <p style="margin: 0; font-size: 0.875rem; color: #D1D5DB; line-height: 1.5;">Ja. Via Data & Opslag kun je je gegevens exporteren en later weer herstellen.</p>
         </div>
 
       </div>
 
-      <button onclick="document.getElementById('settings-generic-modal').remove()" style="margin-top: 40px; width: 100%; border-radius: 12px; padding: 14px; background: #648166; color: white; border: none; font-weight: 700; font-size: 15px; cursor: pointer;">Begrepen</button>
+      <button onclick="document.getElementById('settings-generic-modal').remove()" style="margin-top: 40px; width: 100%; border-radius: 12px; padding: 14px; background: #648166; color: white; border: none; font-weight: 700; font-size: 0.9375rem; cursor: pointer;">Begrepen</button>
 
     </div>
   `;
@@ -1141,7 +1143,7 @@ function getLegacySettingsHTML() {
     return `
         <div class="settings-header">
             <h2>Instellingen</h2>
-            <button onclick="toggleSettingsPanel_REPAIR_V131()" style="background:none; border:none; color:#fff; font-size:20px; cursor:pointer; opacity:0.6;">✕</button>
+            <button onclick="toggleSettingsPanel_REPAIR_V131()" style="background:none; border:none; color:#fff; font-size:1.25rem; cursor:pointer; opacity:0.6;">✕</button>
         </div>
 
         <div class="settings-content" style="flex: 1; overflow-y: auto;">
@@ -1154,8 +1156,8 @@ function getLegacySettingsHTML() {
                              style="position: absolute; width: 100%; height: 100%; object-fit: cover; transform: scale(1) translate(0px, 0px); transform-origin: center;">
                     </div>
                     <div>
-                        <p id="settings-drawer-name" style="font-weight: 700; font-size: 18px; color: #fff; opacity: 1; margin: 0; letter-spacing: -0.3px;">Jouw profiel</p>
-                        <p id="settings-drawer-meta" style="font-size: 13px; opacity: 0.6; margin: 2px 0;">Geen type • Nederland</p>
+                        <p id="settings-drawer-name" style="font-weight: 700; font-size: 1.125rem; color: #fff; opacity: 1; margin: 0; letter-spacing: -0.3px;">Jouw profiel</p>
+                        <p id="settings-drawer-meta" style="font-size: 0.8125rem; opacity: 0.6; margin: 2px 0;">Geen type • Nederland</p>
                     </div>
                 <button class="settings-button" onclick="window.openSettingsSection('profile')">
                     Profiel bewerken
@@ -1195,16 +1197,16 @@ function getLegacySettingsHTML() {
 
             <!-- WEERGAVE SECTIE (DESKTOP) -->
             <div class="settings-section hidden-mobile-settings" style="margin-top: 10px;">
-                <p style="font-size: 11px; font-weight: 700; color: #fff; opacity: 0.4; margin: 0 0 8px 14px; text-transform: uppercase;">Werkruimte breedte</p>
+                <p style="font-size: 0.6875rem; font-weight: 700; color: #fff; opacity: 0.4; margin: 0 0 8px 14px; text-transform: uppercase;">Werkruimte breedte</p>
                 <div style="display: flex; gap: 8px; padding: 0 12px; margin-bottom: 12px;">
                     <button class="layout-toggle-btn" data-layout-choice="standard"
                             onclick="window.toggleLayoutWidth('standard')"
-                            style="flex: 1; padding: 10px; border-radius: 10px; border: 1px solid rgba(255,255,255,0.1); background: transparent; color: #fff; font-size: 13px; font-weight: 600; cursor: pointer;">
+                            style="flex: 1; padding: 10px; border-radius: 10px; border: 1px solid rgba(255,255,255,0.1); background: transparent; color: #fff; font-size: 0.8125rem; font-weight: 600; cursor: pointer;">
                         Standaard
                     </button>
                     <button class="layout-toggle-btn" data-layout-choice="wide"
                             onclick="window.toggleLayoutWidth('wide')"
-                            style="flex: 1; padding: 10px; border-radius: 10px; border: 1px solid rgba(255,255,255,0.1); background: transparent; color: #fff; font-size: 13px; font-weight: 600; cursor: pointer;">
+                            style="flex: 1; padding: 10px; border-radius: 10px; border: 1px solid rgba(255,255,255,0.1); background: transparent; color: #fff; font-size: 0.8125rem; font-weight: 600; cursor: pointer;">
                         Breed
                     </button>
                 </div>
@@ -1216,7 +1218,7 @@ function getLegacySettingsHTML() {
                 }
             </style>
 
-            <div class="settings-footer" style="padding: 20px 14px; opacity: 0.4; font-size: 12px; text-align: center;">
+            <div class="settings-footer" style="padding: 20px 14px; opacity: 0.4; font-size: 0.75rem; text-align: center;">
                 Versie 1.3.2 🌱 KweekKompas
             </div>
 
@@ -1262,14 +1264,49 @@ function getSettingsHTML() {
                 </section>
 
                 <section class="settings-page-section" id="settings-section-display" aria-labelledby="settings-display-title" tabindex="-1">
-                    <div class="settings-section-heading"><div><p class="settings-section-eyebrow">Weergave</p><h3 id="settings-display-title">Kies je sfeer</h3></div></div>
+                    <div class="settings-display-header">
+                        <svg class="settings-display-title-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18c1.1 0 2-.9 2-2 0-.5-.2-1-.5-1.3-.3-.4-.5-.8-.5-1.3 0-1.1.9-2 2-2h2.4A4.6 4.6 0 0 0 22 9.8C22 6 17.5 3 12 3Zm-4.5 7.5a1.25 1.25 0 1 1 0-2.5 1.25 1.25 0 0 1 0 2.5Zm3-3a1.25 1.25 0 1 1 0-2.5 1.25 1.25 0 0 1 0 2.5Zm4.5 0a1.25 1.25 0 1 1 0-2.5 1.25 1.25 0 0 1 0 2.5Zm2.5 3a1.25 1.25 0 1 1 0-2.5 1.25 1.25 0 0 1 0 2.5Z" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7"/></svg>
+                        <h3 id="settings-display-title">Weergave</h3>
+                    </div>
+                    <p class="settings-display-sublabel">Thema</p>
                     <div class="theme-choice-list settings-theme-grid" role="group" aria-label="Kies thema">
                         <button type="button" class="theme-choice" data-theme-choice="light" aria-pressed="false" onclick="window.setAppTheme('light')"><span class="theme-choice-swatch theme-choice-swatch-light" aria-hidden="true"></span><span>Licht</span></button>
                         <button type="button" class="theme-choice" data-theme-choice="dark" aria-pressed="false" onclick="window.setAppTheme('dark')"><span class="theme-choice-swatch theme-choice-swatch-dark" aria-hidden="true"></span><span>Donker</span></button>
                         <button type="button" class="theme-choice" data-theme-choice="playful" aria-pressed="false" onclick="window.setAppTheme('playful')"><span class="theme-choice-swatch theme-choice-swatch-playful" aria-hidden="true"></span><span>Warm</span></button>
                     </div>
-                    <div class="settings-layout-control"><div><strong>Werkruimtebreedte</strong></div><div class="settings-layout-buttons" role="group" aria-label="Werkruimtebreedte"><button class="layout-toggle-btn" type="button" data-layout-choice="standard" onclick="window.toggleLayoutWidth('standard')">Standaard</button><button class="layout-toggle-btn" type="button" data-layout-choice="wide" onclick="window.toggleLayoutWidth('wide')">Breed</button></div></div>
-                    <label class="settings-layout-control settings-favorites-option"><input id="seed-favorites-separate" type="checkbox" ${gardenStorage.getItem(SEED_FAVORITES_SETTING) !== 'false' ? 'checked' : ''}><strong>Favorieten tonen in mijn tuin</strong></label>
+                    <div class="settings-display-rows">
+                        <div class="settings-display-row">
+                            <span class="settings-row-label">
+                                <svg class="settings-row-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 7 3 12l5 5M16 7l5 5-5 5M3 12h18" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"/></svg>
+                                <strong>Werkruimtebreedte</strong>
+                            </span>
+                            <div class="settings-segmented" role="group" aria-label="Werkruimtebreedte">
+                                <button class="layout-toggle-btn" type="button" data-layout-choice="standard" onclick="window.toggleLayoutWidth('standard')">Standaard</button>
+                                <button class="layout-toggle-btn" type="button" data-layout-choice="wide" onclick="window.toggleLayoutWidth('wide')">Breed</button>
+                            </div>
+                        </div>
+                        <div class="settings-display-row">
+                            <span class="settings-row-label">
+                                <span class="settings-row-icon settings-row-icon-text" aria-hidden="true">Aa</span>
+                                <strong>Tekstgrootte</strong>
+                            </span>
+                            <div class="settings-segmented settings-font-size-controls" role="group" aria-label="Tekstgrootte">
+                                <button class="layout-toggle-btn" type="button" data-font-action="smaller" onclick="window.adjustAppFontSize(-1)" aria-label="Tekst kleiner">−</button>
+                                <button class="layout-toggle-btn settings-font-scale-label" type="button" data-font-action="reset" onclick="window.setAppFontScale(100)" aria-label="Standaard tekstgrootte" title="Terug naar 100%">100%</button>
+                                <button class="layout-toggle-btn" type="button" data-font-action="larger" onclick="window.adjustAppFontSize(1)" aria-label="Tekst groter">+</button>
+                            </div>
+                        </div>
+                        <label class="settings-display-row settings-favorites-option">
+                            <span class="settings-row-label">
+                                <svg class="settings-row-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3.5 2.6 5.3 5.9.9-4.3 4.2 1 5.9L12 17l-5.2 2.8 1-5.9-4.3-4.2 5.9-.9Z" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7"/></svg>
+                                <strong>Favorieten tonen in Mijn tuin</strong>
+                            </span>
+                            <span class="settings-switch">
+                                <input id="seed-favorites-separate" type="checkbox" ${gardenStorage.getItem(SEED_FAVORITES_SETTING) !== 'false' ? 'checked' : ''}>
+                                <span class="settings-switch-slider" aria-hidden="true"></span>
+                            </span>
+                        </label>
+                    </div>
                 </section>
 
                 ${window.KweekServices?.settingsHTML() || ''}
@@ -1311,10 +1348,13 @@ function getSettingsHTML() {
 
                 <section class="settings-page-section" id="settings-section-about" aria-labelledby="settings-about-title" tabindex="-1">
                     <h3 id="settings-about-title" hidden>KweekKompas</h3>
-                    <p>Als tuinliefhebber bouw ik KweekKompas vanuit mijn eigen ervaringen in de tuin. De app is ontstaan vanuit de behoefte om mijn zaden, planten, planning en alle bijbehorende informatie op één plek te verzamelen.</p>
-                    <p>Ik probeer er een praktische en overzichtelijke app van te maken die helpt bij het zaaien, verzorgen en oogsten, maar ook ruimte biedt om nieuwe dingen te ontdekken en te leren.</p>
-                    <p>KweekKompas is gratis en is een persoonlijk hobbyproject dat ik met veel plezier stap voor stap verder ontwikkel. Vanuit mijn eigen ervaringen en de feedback van andere tuinliefhebbers probeer ik de app steeds een stukje beter te maken.</p>
-                    <span class="settings-version">Versie 1.3.2</span>
+                    <div id="settings-about-body">
+                        <p>Als tuinliefhebber bouw ik KweekKompas vanuit mijn eigen ervaringen in de tuin. De app is ontstaan vanuit de behoefte om mijn zaden, planten, planning en alle bijbehorende informatie op één plek te verzamelen.</p>
+                        <p>Ik probeer er een praktische en overzichtelijke app van te maken die helpt bij het zaaien, verzorgen en oogsten, maar ook ruimte biedt om nieuwe dingen te ontdekken en te leren.</p>
+                        <p>KweekKompas is gratis en is een persoonlijk hobbyproject dat ik met veel plezier stap voor stap verder ontwikkel. Vanuit mijn eigen ervaringen en de feedback van andere tuinliefhebbers probeer ik de app steeds een stukje beter te maken.</p>
+                    </div>
+                    <span id="settings-about-version" class="settings-version">Versie 1.3.2</span>
+                    <div id="settings-about-admin" hidden></div>
                 </section>
             </div>
         </div>
@@ -1341,6 +1381,46 @@ window.toggleLayoutWidth = function(type) {
     renderSettingsPanel(); // Ververs om actieve staat te tonen
     if (typeof showToast === 'function') showToast('Weergave automatisch opgeslagen.');
 }
+
+const FONT_SCALE_MIN = 85;
+const FONT_SCALE_MAX = 130;
+const FONT_SCALE_STEP = 5;
+
+function getAppFontScale() {
+    try {
+        const stored = parseInt(globalThis.localStorage?.getItem('font_scale'), 10);
+        if (Number.isFinite(stored) && stored >= FONT_SCALE_MIN && stored <= FONT_SCALE_MAX) return stored;
+    } catch { /* fallback to default */ }
+    return 100;
+}
+
+function applyAppFontScale(scale, panel = document.getElementById('settings-panel')) {
+    const clamped = Math.max(FONT_SCALE_MIN, Math.min(FONT_SCALE_MAX, Math.round(scale / FONT_SCALE_STEP) * FONT_SCALE_STEP));
+    document.documentElement.style.setProperty('--font-scale', String(clamped / 100));
+    if (!panel) return clamped;
+    const label = panel.querySelector('.settings-font-scale-label');
+    if (label) {
+        label.textContent = `${clamped}%`;
+        label.classList.toggle('active', clamped === 100);
+    }
+    const smaller = panel.querySelector('[data-font-action="smaller"]');
+    const larger = panel.querySelector('[data-font-action="larger"]');
+    if (smaller) smaller.disabled = clamped <= FONT_SCALE_MIN;
+    if (larger) larger.disabled = clamped >= FONT_SCALE_MAX;
+    return clamped;
+}
+
+window.setAppFontScale = function(percent) {
+    const clamped = applyAppFontScale(percent);
+    try { globalThis.localStorage?.setItem('font_scale', String(clamped)); } catch { /* ignore storage errors */ }
+    if (typeof showToast === 'function') showToast('Tekstgrootte automatisch opgeslagen.');
+};
+
+window.adjustAppFontSize = function(step) {
+    window.setAppFontScale(getAppFontScale() + step * FONT_SCALE_STEP);
+};
+
+applyAppFontScale(getAppFontScale(), null);
 
 const tagCategories = {
     "Groei": ["Voorzaaien", "Direct zaaien", "Klimplant", "Snelle groeier", "Zelf uitzaaiend", "Veel ruimte nodig"],
@@ -2053,7 +2133,7 @@ function buildAISuggestionRow(action, handlers = {}) {
     const copy = document.createElement('div');
     copy.className = 'ai-suggestion-copy';
     const label = document.createElement('span');
-    label.style.cssText = 'font-size: 14px; font-weight: 600;';
+    label.style.cssText = 'font-size: 0.875rem; font-weight: 600;';
     label.textContent = normalized.label;
     copy.appendChild(label);
     if (normalized.detail) {
@@ -3632,11 +3712,11 @@ async function startKweekApp() {
             empty.className = 'empty-state';
             empty.style.cssText = 'padding: 60px 20px;';
             const message = document.createElement('p');
-            message.style.cssText = 'font-size: 16px; font-weight: 700; color: var(--text-main); margin-bottom: 4px;';
+            message.style.cssText = 'font-size: 1rem; font-weight: 700; color: var(--text-main); margin-bottom: 4px;';
             const unrestricted = !q && activeCategory === 'Alles' && !activeSeedGroup && activeMonthFilter === null;
             message.textContent = activePlantStatus === 'Actief' && unrestricted ? 'Geen actieve planten' : activeSeedSummary === 'favorites' && unrestricted ? 'Je hebt nog geen favorieten' : activeSeedSummary === 'season' && unrestricted ? 'Geen zaden om deze maand te zaaien' : hasFilters ? 'Geen resultaten gevonden' : 'Je hebt nog geen zaden toegevoegd';
             const submessage = document.createElement('p');
-            submessage.style.cssText = 'font-size: 13px; color: var(--text-muted); margin-bottom: 20px;';
+            submessage.style.cssText = 'font-size: 0.8125rem; color: var(--text-muted); margin-bottom: 20px;';
             submessage.textContent = hasFilters ? 'Met deze filters of zoekterm konden we niets vinden.' : 'Begin met het toevoegen van je eerste plant.';
             const button = document.createElement('button');
             button.type = 'button';
@@ -4225,7 +4305,7 @@ async function startKweekApp() {
 
         const sowing = appendDetailItem(detailGrid, 'sprout', 'Wanneer zaaien?', formatMonthRanges(sowingMonthsSet) || 'Niet ingevuld', {
             fullWidth: true,
-            valueStyle: 'font-size: 13px; color: var(--text-muted); margin-bottom: 4px;'
+            valueStyle: 'font-size: 0.8125rem; color: var(--text-muted); margin-bottom: 4px;'
         });
         if (sowingMonthsSet.size > 0) {
             const monthBar = make('div', 'month-bar');
@@ -4285,7 +4365,7 @@ async function startKweekApp() {
             const ratingLine = make('div');
             ratingLine.style.cssText = 'display: flex; align-items: center; gap: 8px;';
             const ratingLabel = make('span', '', 'Mijn ervaring:');
-            ratingLabel.style.cssText = 'font-size: 13px; font-weight: 600; color: var(--text-muted);';
+            ratingLabel.style.cssText = 'font-size: 0.8125rem; font-weight: 600; color: var(--text-muted);';
             const stars = make('div', 'star-rating');
             const score = Math.max(0, Math.min(5, Number.parseInt(seed.ervaringScore, 10) || 0));
             stars.setAttribute('role', 'img'); stars.setAttribute('aria-label', `Ervaringsscore: ${score} van 5`);
@@ -4317,17 +4397,17 @@ async function startKweekApp() {
         const nutritionItem = make('div', 'detail-item');
         nutritionItem.appendChild(heading('Voeding', 'leaf'));
         const nutritionText = make('p', '', seed.voeding || 'Nog geen voedingsadvies toegevoegd.');
-        nutritionText.style.cssText = 'white-space:pre-wrap; margin: 0; font-size: 14px; line-height: 1.6; color: var(--text-main);';
+        nutritionText.style.cssText = 'white-space:pre-wrap; margin: 0; font-size: 0.875rem; line-height: 1.6; color: var(--text-main);';
         nutritionItem.appendChild(nutritionText);
         const infoItem = make('div', 'detail-item');
         infoItem.appendChild(heading('Informatie', 'info'));
         const infoText = make('p', '', seed.beschrijving || 'Geen informatie toegevoegd.');
-        infoText.style.cssText = 'white-space:pre-wrap; margin: 0; font-size: 14px; line-height: 1.6; color: var(--text-main);';
+        infoText.style.cssText = 'white-space:pre-wrap; margin: 0; font-size: 0.875rem; line-height: 1.6; color: var(--text-main);';
         infoItem.appendChild(infoText);
         const experienceItem = make('div', 'detail-item');
         experienceItem.appendChild(heading('Eigen notities', 'book'));
         const experienceText = make('p', '', seed.ervaringen || 'Geen notities toegevoegd.');
-        experienceText.style.cssText = 'white-space:pre-wrap; margin: 0; font-size: 14px; line-height: 1.6; color: var(--text-main);';
+        experienceText.style.cssText = 'white-space:pre-wrap; margin: 0; font-size: 0.875rem; line-height: 1.6; color: var(--text-main);';
         experienceItem.appendChild(experienceText);
         copySection.append(nutritionItem, infoItem, experienceItem);
         informationColumn.appendChild(copySection);
@@ -4366,9 +4446,9 @@ async function startKweekApp() {
             const recipeHeader = make('div');
             recipeHeader.style.cssText = 'margin-bottom: 16px;';
             const recipeTitle = heading('Receptideeën', 'recipe');
-            recipeTitle.style.cssText = 'font-size: 15px; font-weight: 700; color: var(--text-main); margin-bottom: 4px;';
+            recipeTitle.style.cssText = 'font-size: 0.9375rem; font-weight: 700; color: var(--text-main); margin-bottom: 4px;';
             const recipeIntro = make('p', '', 'Opent een zoekopdracht in een nieuw tabblad.');
-            recipeIntro.style.cssText = 'font-size: 12px; color: var(--text-muted); margin: 0;';
+            recipeIntro.style.cssText = 'font-size: 0.75rem; color: var(--text-muted); margin: 0;';
             recipeHeader.append(recipeTitle, recipeIntro);
             const recipeList = make('div');
             recipeList.style.cssText = 'display: flex; flex-direction: column; gap: 8px;';
@@ -4624,7 +4704,7 @@ async function startKweekApp() {
 
     // View Switching
     function rememberCurrentPage(name) {
-        if (!['home', 'list', 'sowing-grid', 'calendar', 'agenda', 'wishlist', 'detail', 'add'].includes(name)) return;
+        if (!['home', 'list', 'nutrition', 'sowing-grid', 'calendar', 'agenda', 'wishlist', 'notes', 'detail', 'add'].includes(name)) return;
         try {
             sessionStorage.setItem(lastPageKey, JSON.stringify({
                 view: name,
@@ -4646,8 +4726,9 @@ async function startKweekApp() {
         document.getElementById('planning-header')?.classList.toggle('hidden', !isPlanning);
         document.getElementById('view-agenda')?.classList.add('hidden');
         if (isPlanning) planningTab = name === 'sowing-grid' ? 'year' : name === 'calendar' ? 'month' : 'agenda';
+        if (name !== 'notes') window.flushGardenNotes?.();
         window.scrollTo({ top: 0, behavior: 'instant' });
-        [viewHome, viewList, viewSowingGrid, viewAdd, viewDetail, viewWishlist, viewCalendar, viewOnboarding, document.getElementById('view-nutrition')].forEach(v => v?.classList.add('hidden'));
+        [viewHome, viewList, viewSowingGrid, viewAdd, viewDetail, viewWishlist, viewCalendar, viewOnboarding, document.getElementById('view-nutrition'), document.getElementById('view-notes')].forEach(v => v?.classList.add('hidden'));
         // Sync Mobile Nav (Desktop & Mobile)
         document.querySelectorAll('.nav-buttons button').forEach(b => b?.classList.remove('active'));
         document.querySelectorAll('.mobile-nav-item').forEach(b => b.classList.remove('active'));
@@ -4683,6 +4764,7 @@ async function startKweekApp() {
         else if (name === 'detail') { viewDetail?.classList.remove('hidden'); }
         else if (name === 'sowing-grid') { viewSowingGrid?.classList.remove('hidden'); btnSowingGrid?.classList.add('active'); renderSowingGrid(); }
         else if (name === 'wishlist') { viewWishlist?.classList.remove('hidden'); btnWishlist?.classList.add('active'); renderWishlist(); }
+        else if (name === 'notes') { document.getElementById('view-notes')?.classList.remove('hidden'); window.openGardenNotesView?.(); }
         else if (name === 'nutrition') { document.getElementById('view-nutrition').classList.remove('hidden'); renderNutrition(); }
         else if (name === 'agenda') { document.getElementById('view-agenda').classList.remove('hidden'); renderPlanningAgenda(); }
         else if (name === 'calendar') { calendarTaskWeek = Boolean(options.taskWeek); viewCalendar?.classList.remove('hidden'); btnCalendar?.classList.add('active'); renderCalendar(); }
@@ -4975,30 +5057,46 @@ async function startKweekApp() {
         toggleSettingsPanel_REPAIR_V131();
     });
 
-    const notesDialog = document.getElementById('garden-notes-dialog');
-    if (notesDialog) {
-        const overview = document.getElementById('garden-notes-overview');
+    const notesView = document.getElementById('view-notes');
+    if (notesView) {
         const search = document.getElementById('garden-notes-search');
         const list = document.getElementById('garden-notes-list');
-        const empty = document.getElementById('garden-notes-empty');
-        const form = document.getElementById('garden-notes-form');
-        const feedback = document.getElementById('garden-notes-feedback');
-        const title = form.elements.namedItem('title');
-        const body = form.elements.namedItem('body');
+        const emptyList = document.getElementById('garden-notes-empty');
         const addNote = document.getElementById('garden-notes-add');
+        const emptyDetail = document.getElementById('notes-empty-detail');
+        const emptyAdd = document.getElementById('notes-empty-add');
+        const editorPane = document.getElementById('notes-editor-pane');
+        const titleInput = document.getElementById('notes-title-input');
+        const dateLabel = document.getElementById('notes-date-label');
+        const bodyInput = document.getElementById('notes-body-input');
+        const checklistSection = document.getElementById('notes-checklist-section');
+        const checklistTitleInput = document.getElementById('notes-checklist-title');
+        const checklistItemsList = document.getElementById('notes-checklist-items');
+        const checklistNewInput = document.getElementById('notes-checklist-new');
+        const checklistAddBtn = document.getElementById('notes-checklist-add-btn');
+        const showChecklistBtn = document.getElementById('notes-show-checklist-btn');
         const fileInput = document.getElementById('garden-notes-files');
-        const dropZone = document.getElementById('garden-notes-drop');
+        const attachmentsSection = document.getElementById('notes-attachments-section');
         const attachmentList = document.getElementById('garden-notes-attachments');
-        const backButton = document.getElementById('garden-notes-back');
-        const saveButton = form.querySelector('button[type="submit"]');
-        const dateFormat = new Intl.DateTimeFormat('nl-NL', { dateStyle: 'medium' });
+        const feedback = document.getElementById('garden-notes-feedback');
+        const saveStatus = document.getElementById('notes-save-status');
+        const menuBtn = document.getElementById('notes-menu-btn');
+        const menuDropdown = document.getElementById('notes-menu-dropdown');
+        const menuEdit = document.getElementById('notes-menu-edit');
+        const menuChecklist = document.getElementById('notes-menu-checklist');
+        const menuAttach = document.getElementById('notes-menu-attach');
+        const menuDelete = document.getElementById('notes-menu-delete');
+
+        const dateFormat = new Intl.DateTimeFormat('nl-NL', { day: 'numeric', month: 'long', year: 'numeric' });
         const previewTypes = new Set(['image/png', 'image/jpeg', 'image/webp', 'image/gif', 'image/avif', 'image/bmp']);
-        let editingId = null;
         let notes = [];
-        let attachments = [];
+        let activeNoteId = null;
+        let checklistOpen = false;
         let attachmentUrls = [];
         let storagePromise;
-        let openCount = 0;
+        let loaded = false;
+        let saveTimer = null;
+        let dirty = false;
 
         function openNotesStorage() {
             if (!storagePromise) {
@@ -5033,15 +5131,58 @@ async function startKweekApp() {
             });
         }
 
+        function normalizeChecklist(items) {
+            if (!Array.isArray(items)) return [];
+            return items.map(item => ({
+                id: item?.id || crypto.randomUUID(),
+                text: typeof item?.text === 'string' ? item.text : '',
+                done: Boolean(item?.done)
+            }));
+        }
+
+        function normalizeNote(note) {
+            return {
+                id: note?.id || crypto.randomUUID(),
+                title: typeof note?.title === 'string' ? note.title : '',
+                body: typeof note?.body === 'string' ? note.body : '',
+                checklistTitle: typeof note?.checklistTitle === 'string' ? note.checklistTitle : '',
+                checklist: normalizeChecklist(note?.checklist),
+                attachments: Array.isArray(note?.attachments) ? [...note.attachments] : [],
+                updatedAt: Number.isFinite(note?.updatedAt) ? note.updatedAt : Date.now()
+            };
+        }
+
+        function activeNote() {
+            return notes.find(n => n.id === activeNoteId) || null;
+        }
+
         function clearAttachmentUrls() {
             attachmentUrls.forEach(url => URL.revokeObjectURL(url));
             attachmentUrls = [];
         }
 
-        function showAttachments(focusRemoveAt) {
+        function autoResizeBody() {
+            if (!bodyInput) return;
+            bodyInput.style.height = 'auto';
+            bodyInput.style.height = `${Math.max(84, bodyInput.scrollHeight)}px`;
+        }
+
+        function closeMenu() {
+            if (!menuDropdown || !menuBtn) return;
+            menuDropdown.hidden = true;
+            menuBtn.setAttribute('aria-expanded', 'false');
+        }
+
+        function setSaveStatus(text) {
+            if (saveStatus) saveStatus.textContent = text;
+        }
+
+        function renderAttachments(note) {
             clearAttachmentUrls();
             attachmentList.replaceChildren();
-            attachments.forEach((file, index) => {
+            const files = note?.attachments || [];
+            attachmentsSection.hidden = files.length === 0;
+            files.forEach((file, index) => {
                 const item = document.createElement('li');
                 const url = URL.createObjectURL(file);
                 attachmentUrls.push(url);
@@ -5058,166 +5199,382 @@ async function startKweekApp() {
                 download.title = `Download ${file.name}`;
                 const remove = document.createElement('button');
                 remove.type = 'button';
-                remove.className = 'btn-secondary';
+                remove.className = 'notes-attachment-remove';
                 remove.textContent = '×';
                 remove.setAttribute('aria-label', `${file.name} verwijderen`);
                 remove.addEventListener('click', () => {
-                    attachments.splice(index, 1);
-                    showAttachments(index);
+                    note.attachments.splice(index, 1);
+                    renderAttachments(note);
+                    void saveNoteNow(note);
                 });
                 item.append(download, remove);
                 attachmentList.append(item);
             });
-            if (focusRemoveAt !== undefined) {
-                const buttons = attachmentList.querySelectorAll('button');
-                (buttons[Math.min(focusRemoveAt, buttons.length - 1)] ?? fileInput).focus();
+        }
+
+        function renderChecklist(note) {
+            checklistItemsList.replaceChildren();
+            const items = note?.checklist || [];
+            const hasChecklist = checklistOpen || Boolean(note?.checklistTitle?.trim()) || items.length > 0;
+            checklistSection.hidden = !hasChecklist;
+            if (showChecklistBtn) showChecklistBtn.hidden = hasChecklist;
+            if (!hasChecklist) return;
+
+            for (const item of items) {
+                const li = document.createElement('li');
+                li.className = item.done ? 'notes-checklist-item is-done' : 'notes-checklist-item';
+
+                const checkbox = document.createElement('input');
+                checkbox.type = 'checkbox';
+                checkbox.className = 'notes-checklist-checkbox';
+                checkbox.checked = item.done;
+                checkbox.setAttribute('aria-label', item.text || 'Taak afvinken');
+                checkbox.addEventListener('change', () => {
+                    item.done = checkbox.checked;
+                    li.classList.toggle('is-done', item.done);
+                    void saveNoteNow(note);
+                });
+
+                const textInput = document.createElement('input');
+                textInput.type = 'text';
+                textInput.className = 'notes-checklist-text';
+                textInput.value = item.text;
+                textInput.maxLength = 200;
+                textInput.setAttribute('aria-label', 'Taaktekst');
+                textInput.addEventListener('input', () => {
+                    item.text = textInput.value;
+                    checkbox.setAttribute('aria-label', item.text || 'Taak afvinken');
+                    scheduleSave(note);
+                });
+
+                const removeBtn = document.createElement('button');
+                removeBtn.type = 'button';
+                removeBtn.className = 'notes-checklist-remove';
+                removeBtn.textContent = '×';
+                removeBtn.setAttribute('aria-label', `${item.text || 'Taak'} verwijderen`);
+                removeBtn.addEventListener('click', () => {
+                    note.checklist = note.checklist.filter(entry => entry.id !== item.id);
+                    renderChecklist(note);
+                    void saveNoteNow(note);
+                });
+
+                li.append(checkbox, textInput, removeBtn);
+                checklistItemsList.append(li);
+            }
+        }
+
+        function renderNoteList() {
+            list.replaceChildren();
+            const query = search.value.trim().toLocaleLowerCase('nl-NL');
+            const matches = notes.filter(note => [
+                note.title,
+                note.body,
+                note.checklistTitle,
+                ...(note.checklist || []).map(item => item.text),
+                ...(note.attachments || []).map(file => file.name)
+            ].some(value => value?.toLocaleLowerCase('nl-NL').includes(query)));
+
+            emptyList.hidden = matches.length > 0;
+            emptyList.textContent = notes.length ? 'Geen notities gevonden.' : 'Je hebt nog geen notities.';
+
+            for (const note of matches) {
+                const li = document.createElement('li');
+                const button = document.createElement('button');
+                button.type = 'button';
+                button.className = note.id === activeNoteId ? 'garden-note-card active' : 'garden-note-card';
+                if (note.id === activeNoteId) button.setAttribute('aria-current', 'true');
+
+                const titleEl = document.createElement('strong');
+                titleEl.textContent = note.title.trim() || 'Nieuwe notitie';
+                button.append(titleEl);
+
+                const meta = document.createElement('span');
+                meta.className = 'garden-note-meta';
+                const parts = [dateFormat.format(note.updatedAt)];
+                if (note.checklist?.length) {
+                    const doneCount = note.checklist.filter(item => item.done).length;
+                    parts.push(`${doneCount}/${note.checklist.length}`);
+                }
+                if (note.attachments?.length) {
+                    const count = note.attachments.length;
+                    parts.push(`${count} ${count === 1 ? 'bijlage' : 'bijlagen'}`);
+                }
+                meta.textContent = parts.join(' · ');
+                button.append(meta);
+
+                button.addEventListener('click', () => {
+                    if (note.id === activeNoteId) return;
+                    void selectNote(note.id);
+                });
+                li.append(button);
+                list.append(li);
+            }
+        }
+
+        function renderEditor() {
+            const note = activeNote();
+            closeMenu();
+            if (!note) {
+                clearAttachmentUrls();
+                attachmentList.replaceChildren();
+                editorPane.hidden = true;
+                emptyDetail.hidden = false;
+                return;
+            }
+            emptyDetail.hidden = true;
+            editorPane.hidden = false;
+            checklistOpen = Boolean(note.checklistTitle?.trim()) || note.checklist.length > 0;
+            titleInput.value = note.title;
+            dateLabel.textContent = dateFormat.format(note.updatedAt);
+            bodyInput.value = note.body;
+            autoResizeBody();
+            checklistTitleInput.value = note.checklistTitle;
+            checklistNewInput.value = '';
+            feedback.hidden = true;
+            renderChecklist(note);
+            renderAttachments(note);
+            setSaveStatus('✓ Opgeslagen');
+        }
+
+        async function saveNoteNow(note) {
+            clearTimeout(saveTimer);
+            saveTimer = null;
+            if (!note) return;
+            dirty = false;
+            note.updatedAt = Date.now();
+            dateLabel.textContent = dateFormat.format(note.updatedAt);
+            setSaveStatus('Opslaan…');
+            try {
+                await useNotesStore('readwrite', store => store.put({
+                    id: note.id,
+                    title: note.title,
+                    body: note.body,
+                    checklistTitle: note.checklistTitle,
+                    checklist: note.checklist,
+                    attachments: [...(note.attachments || [])],
+                    updatedAt: note.updatedAt
+                }));
+                notes = [note, ...notes.filter(entry => entry.id !== note.id)];
+                renderNoteList();
+                setSaveStatus('✓ Opgeslagen');
+            } catch {
+                setSaveStatus('Opslaan mislukt');
+            }
+        }
+
+        function scheduleSave(note) {
+            if (!note) return;
+            dirty = true;
+            setSaveStatus('Opslaan…');
+            clearTimeout(saveTimer);
+            saveTimer = setTimeout(() => {
+                void saveNoteNow(note);
+            }, 450);
+        }
+
+        async function flushPendingSave() {
+            clearTimeout(saveTimer);
+            saveTimer = null;
+            if (!dirty) return;
+            const note = activeNote();
+            if (note) await saveNoteNow(note);
+        }
+
+        async function selectNote(id) {
+            await flushPendingSave();
+            activeNoteId = id;
+            renderNoteList();
+            renderEditor();
+        }
+
+        async function createNewNote() {
+            await flushPendingSave();
+            const note = normalizeNote({
+                id: crypto.randomUUID(),
+                title: '',
+                body: '',
+                checklistTitle: '',
+                checklist: [],
+                attachments: [],
+                updatedAt: Date.now()
+            });
+            notes.unshift(note);
+            activeNoteId = note.id;
+            renderNoteList();
+            renderEditor();
+            titleInput.focus();
+            await saveNoteNow(note);
+        }
+
+        async function deleteActiveNote() {
+            const note = activeNote();
+            if (!note) return;
+            closeMenu();
+            if (!confirm(`Notitie "${note.title.trim() || 'Nieuwe notitie'}" verwijderen?`)) return;
+            clearTimeout(saveTimer);
+            saveTimer = null;
+            dirty = false;
+            try {
+                await useNotesStore('readwrite', store => store.delete(note.id));
+                notes = notes.filter(entry => entry.id !== note.id);
+                activeNoteId = notes[0]?.id ?? null;
+                renderNoteList();
+                renderEditor();
+                if (typeof showToast === 'function') showToast('Notitie verwijderd.');
+            } catch {
+                feedback.textContent = 'Verwijderen is niet gelukt.';
+                feedback.hidden = false;
             }
         }
 
         function addAttachments(files) {
-            if (saveButton.disabled) return;
+            const note = activeNote();
+            if (!note || !files?.length) return;
             let oversized = 0;
             for (const file of files) {
                 if (file.size > 20 * 1024 * 1024) {
                     oversized++;
                     continue;
                 }
-                attachments.push(file);
+                note.attachments.push(file);
             }
             feedback.textContent = oversized ? 'Bestanden groter dan 20 MB zijn overgeslagen.' : '';
             feedback.hidden = !oversized;
-            showAttachments();
+            renderAttachments(note);
+            void saveNoteNow(note);
         }
 
-        function openNote(note) {
-            editingId = note?.id ?? null;
-            title.value = note?.title ?? '';
-            body.value = note?.body ?? '';
-            attachments = [...(note?.attachments ?? [])];
-            showAttachments();
-            feedback.hidden = true;
-            overview.hidden = true;
-            form.hidden = false;
-            title.focus();
+        function addChecklistItemFromInput() {
+            const note = activeNote();
+            const text = checklistNewInput.value.trim();
+            if (!note || !text) return;
+            note.checklist.push({ id: crypto.randomUUID(), text, done: false });
+            checklistNewInput.value = '';
+            checklistOpen = true;
+            renderChecklist(note);
+            checklistNewInput.focus();
+            void saveNoteNow(note);
         }
 
-        function showNotes() {
-            clearAttachmentUrls();
-            attachmentList.replaceChildren();
-            attachments = [];
-            form.hidden = true;
-            overview.hidden = false;
-            list.replaceChildren();
-            const query = search.value.trim().toLocaleLowerCase('nl-NL');
-            const matches = notes.filter(note => [note.title, note.body, ...(note.attachments ?? []).map(file => file.name)]
-                .some(value => value?.toLocaleLowerCase('nl-NL').includes(query)));
-            empty.hidden = matches.length > 0;
-            empty.textContent = notes.length ? 'Geen notities gevonden.' : 'Je hebt nog geen notities.';
-            for (const note of matches) {
-                const item = document.createElement('li');
-                const button = document.createElement('button');
-                button.type = 'button';
-                button.className = 'garden-note-card';
-                const name = document.createElement('strong');
-                name.textContent = note.title;
-                const meta = document.createElement('span');
-                meta.className = 'garden-note-meta';
-                const count = note.attachments?.length ?? 0;
-                meta.textContent = `${dateFormat.format(note.updatedAt)}${count ? ` · ${count} ${count === 1 ? 'bijlage' : 'bijlagen'}` : ''}`;
-                button.append(name);
-                if (note.body?.trim()) {
-                    const snippet = document.createElement('span');
-                    snippet.className = 'garden-note-snippet';
-                    snippet.textContent = note.body.trim();
-                    button.append(snippet);
+        async function loadNotesView() {
+            if (!loaded) {
+                emptyList.hidden = false;
+                emptyList.textContent = 'Notities laden…';
+                try {
+                    const stored = await useNotesStore('readonly', store => store.getAll());
+                    notes = stored.map(normalizeNote).sort((a, b) => b.updatedAt - a.updatedAt);
+                    loaded = true;
+                    activeNoteId = notes[0]?.id ?? null;
+                } catch {
+                    emptyList.hidden = false;
+                    emptyList.textContent = 'Je notities konden niet worden geladen.';
+                    return;
                 }
-                button.append(meta);
-                button.addEventListener('click', () => openNote(note));
-                item.append(button);
-                list.append(item);
             }
+            renderNoteList();
+            renderEditor();
         }
 
-        document.getElementById('shell-notes-button')?.addEventListener('click', async () => {
-            if (document.body.classList.contains('shell-menu-open')) closeShellMenu();
-            const opening = ++openCount;
-            search.value = '';
-            search.disabled = addNote.disabled = true;
-            notes = [];
-            showNotes();
-            empty.textContent = 'Notities laden…';
-            notesDialog.showModal();
-            try {
-                const stored = await useNotesStore('readonly', store => store.getAll());
-                if (!notesDialog.open || opening !== openCount) return;
-                notes = stored.sort((a, b) => b.updatedAt - a.updatedAt);
-                search.disabled = addNote.disabled = false;
-                showNotes();
-            } catch {
-                if (opening === openCount) empty.textContent = 'Je notities konden niet worden geladen.';
+        window.openGardenNotesView = loadNotesView;
+        window.flushGardenNotes = flushPendingSave;
+
+        search.addEventListener('input', renderNoteList);
+        addNote.addEventListener('click', () => { void createNewNote(); });
+        emptyAdd.addEventListener('click', () => { void createNewNote(); });
+
+        titleInput.addEventListener('input', () => {
+            const note = activeNote();
+            if (!note) return;
+            note.title = titleInput.value;
+            scheduleSave(note);
+        });
+        bodyInput.addEventListener('input', () => {
+            const note = activeNote();
+            if (!note) return;
+            note.body = bodyInput.value;
+            autoResizeBody();
+            scheduleSave(note);
+        });
+        checklistTitleInput.addEventListener('input', () => {
+            const note = activeNote();
+            if (!note) return;
+            note.checklistTitle = checklistTitleInput.value;
+            scheduleSave(note);
+        });
+
+        checklistNewInput.addEventListener('keydown', event => {
+            if (event.key === 'Enter') {
+                event.preventDefault();
+                addChecklistItemFromInput();
             }
         });
-        notesDialog.addEventListener('close', clearAttachmentUrls);
-        search.addEventListener('input', showNotes);
-        addNote.addEventListener('click', () => openNote());
-        backButton.addEventListener('click', () => {
-            showNotes();
-            search.focus();
+        checklistAddBtn?.addEventListener('click', addChecklistItemFromInput);
+
+        showChecklistBtn?.addEventListener('click', () => {
+            const note = activeNote();
+            if (!note) return;
+            checklistOpen = true;
+            renderChecklist(note);
+            (checklistTitleInput.value.trim() ? checklistNewInput : checklistTitleInput).focus();
         });
+
+        menuBtn.addEventListener('click', event => {
+            event.stopPropagation();
+            const open = menuDropdown.hidden;
+            menuDropdown.hidden = !open;
+            menuBtn.setAttribute('aria-expanded', String(open));
+        });
+        document.addEventListener('click', event => {
+            if (!menuDropdown.hidden && !event.target.closest('.notes-menu-wrap')) closeMenu();
+        });
+        document.addEventListener('keydown', event => {
+            if (event.key === 'Escape' && !menuDropdown.hidden) {
+                closeMenu();
+                menuBtn.focus();
+            }
+        });
+
+        menuEdit.addEventListener('click', () => {
+            closeMenu();
+            titleInput.focus();
+        });
+        menuChecklist.addEventListener('click', () => {
+            closeMenu();
+            const note = activeNote();
+            if (!note) return;
+            checklistOpen = true;
+            renderChecklist(note);
+            (checklistTitleInput.value.trim() ? checklistNewInput : checklistTitleInput).focus();
+        });
+        menuAttach.addEventListener('click', () => {
+            closeMenu();
+            fileInput.click();
+        });
+        menuDelete.addEventListener('click', () => { void deleteActiveNote(); });
+
         fileInput.addEventListener('change', () => {
             addAttachments(fileInput.files);
             fileInput.value = '';
         });
-        form.addEventListener('paste', event => {
+        editorPane.addEventListener('paste', event => {
             const files = event.clipboardData?.files;
             if (!files?.length) return;
             if (!event.clipboardData.getData('text/plain')) event.preventDefault();
             addAttachments(files);
         });
-        form.addEventListener('dragover', event => {
-            if (!event.dataTransfer.types.includes('Files')) return;
+        editorPane.addEventListener('dragover', event => {
+            if (!event.dataTransfer?.types?.includes('Files')) return;
             event.preventDefault();
-            dropZone.classList.add('drag-over');
+            editorPane.classList.add('drag-over');
         });
-        form.addEventListener('dragleave', event => {
-            if (!form.contains(event.relatedTarget)) dropZone.classList.remove('drag-over');
+        editorPane.addEventListener('dragleave', event => {
+            if (!editorPane.contains(event.relatedTarget)) editorPane.classList.remove('drag-over');
         });
-        form.addEventListener('drop', event => {
-            if (!event.dataTransfer.files.length) return;
+        editorPane.addEventListener('drop', event => {
+            if (!event.dataTransfer?.files?.length) return;
             event.preventDefault();
-            dropZone.classList.remove('drag-over');
+            editorPane.classList.remove('drag-over');
             addAttachments(event.dataTransfer.files);
-        });
-        form.addEventListener('submit', async event => {
-            event.preventDefault();
-            if (saveButton.disabled) return;
-            const name = title.value.trim();
-            if (!name) {
-                feedback.textContent = 'Geef je notitie een titel.';
-                feedback.hidden = false;
-                title.focus();
-                return;
-            }
-            const opening = openCount;
-            const note = { id: editingId ?? crypto.randomUUID(), title: name, body: body.value, attachments: [...attachments], updatedAt: Date.now() };
-            saveButton.disabled = backButton.disabled = true;
-            try {
-                await useNotesStore('readwrite', store => store.put(note));
-            } catch {
-                if (notesDialog.open && opening === openCount) {
-                    feedback.textContent = 'Opslaan is niet gelukt. Je tekst en bijlagen staan nog in het venster.';
-                    feedback.hidden = false;
-                }
-                return;
-            } finally {
-                saveButton.disabled = backButton.disabled = false;
-            }
-            if (!notesDialog.open || opening !== openCount) return;
-            notes = [note, ...notes.filter(entry => entry.id !== note.id)];
-            search.value = '';
-            showNotes();
-            search.focus();
-            showToast(editingId ? 'Notitie bijgewerkt.' : 'Notitie opgeslagen.');
         });
     }
 
@@ -5316,7 +5673,7 @@ async function startKweekApp() {
                             const button = document.createElement('button');
                             button.type = 'button';
                             button.className = 'btn-primary-sm';
-                            button.style.cssText = 'padding: 6px 12px; font-size: 11px;';
+                            button.style.cssText = 'padding: 6px 12px; font-size: 0.6875rem;';
                             button.textContent = 'Toevoegen';
                             button.addEventListener('click', () => window._addParsedSeed(name));
                             row.append(label, button);
@@ -5544,7 +5901,7 @@ async function startKweekApp() {
             const title = document.createElement('span');
             title.textContent = '📸 Nog geen foto\'s geselecteerd of gezocht.';
             const hint = document.createElement('span');
-            hint.style.cssText = 'font-size: 11px; font-weight: 400; opacity: 0.6;';
+            hint.style.cssText = 'font-size: 0.6875rem; font-weight: 400; opacity: 0.6;';
             hint.textContent = 'Voer een naam in en klik op "Zoek foto\'s" om resultaten te zien.';
             empty.append(title, hint);
             unifiedGallery.appendChild(empty);
@@ -6043,7 +6400,7 @@ async function startKweekApp() {
                     groupTitle.className = `status-group-title ${safeClassToken(group.id)}`;
                     groupTitle.append(makeHomeIcon(group.icon), document.createTextNode(group.label));
                     const groupCount = document.createElement('span');
-                    groupCount.style.cssText = 'font-size:10px; margin-left:4px; opacity:0.6; font-weight:400;';
+                    groupCount.style.cssText = 'font-size:0.625rem; margin-left:4px; opacity:0.6; font-weight:400;';
                     groupCount.textContent = `(${groupItems.length})`;
                     groupTitle.appendChild(groupCount);
                     groupDiv.appendChild(groupTitle);
@@ -6864,7 +7221,7 @@ async function startKweekApp() {
         list.replaceChildren();
         if (plants.length === 0) {
             const empty = document.createElement('p');
-            empty.style.cssText = 'text-align:center; padding:20px; color:#999; font-size:13px;';
+            empty.style.cssText = 'text-align:center; padding:20px; color:#999; font-size:0.8125rem;';
             empty.textContent = 'Geen zaaiplannen voor deze maand.';
             list.appendChild(empty);
         } else {
@@ -6880,11 +7237,11 @@ async function startKweekApp() {
                 badges.style.cssText = 'display:flex; gap:4px; margin-top:2px;';
                 const typeBadge = document.createElement('span');
                 typeBadge.className = `badge ${safeClassToken(plant.type)}`;
-                typeBadge.style.cssText = 'font-size:9px; padding:1px 6px; font-weight:700;';
+                typeBadge.style.cssText = 'font-size:0.5625rem; padding:1px 6px; font-weight:700;';
                 typeBadge.textContent = typeof plant.type === 'string' ? plant.type : '';
                 const statusBadge = document.createElement('span');
                 statusBadge.className = `badge ${safeClassToken(plant.status)}`;
-                statusBadge.style.cssText = 'font-size:9px; padding:1px 6px; opacity:0.8;';
+                statusBadge.style.cssText = 'font-size:0.5625rem; padding:1px 6px; opacity:0.8;';
                 statusBadge.textContent = getStatusLabel(plant.status);
                 badges.append(typeBadge, statusBadge);
                 info.append(name, badges);
@@ -8736,7 +9093,7 @@ async function startKweekApp() {
         const userInput = questionMap[vraag] || vraag || (input ? input.value.trim() : '');
         if (!userInput) {
             output.style.display = 'block';
-            output.innerHTML = '<div style="font-size: 13px; color: var(--text-muted); padding: 8px;">Typ eerst je tuinvraag.</div>';
+            output.innerHTML = '<div style="font-size: 0.8125rem; color: var(--text-muted); padding: 8px;">Typ eerst je tuinvraag.</div>';
             return;
         }
 
@@ -8782,7 +9139,7 @@ async function startKweekApp() {
                 actionsContainer.style.background = 'rgba(0,0,0,0.02)';
                 actionsContainer.style.borderRadius = '0 0 var(--radius-content) var(--radius-content)';
                 const heading = document.createElement('div');
-                heading.style.cssText = 'font-size: 11px; font-weight: 800; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 12px; margin-top: 5px;';
+                heading.style.cssText = 'font-size: 0.6875rem; font-weight: 800; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 12px; margin-top: 5px;';
                 heading.textContent = 'Voorgestelde Acties';
                 actionsContainer.appendChild(heading);
 
@@ -9161,7 +9518,7 @@ window.applyMonthFilter = applyMonthFilter;
             else switchView('list');
         } else if (savedView === 'add') {
             switchView('list');
-        } else if (['home', 'list', 'sowing-grid', 'calendar', 'agenda', 'wishlist'].includes(savedView)) {
+        } else if (['home', 'list', 'nutrition', 'sowing-grid', 'calendar', 'agenda', 'wishlist', 'notes'].includes(savedView)) {
             switchView(savedView);
         } else {
             switchView('home');

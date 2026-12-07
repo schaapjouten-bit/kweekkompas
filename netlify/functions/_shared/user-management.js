@@ -69,7 +69,8 @@ exports.handler = endpoint(async event => {
             throw new HttpError(invited.error.status === 422 || invited.error.status === 400 ? 400 : 503, 'De uitnodigingsmail kon niet worden verstuurd. Controleer het e-mailadres of kijk of dit account al bestaat.');
         }
         if (invited.data?.user?.id) {
-            await admin.updateUserById(invited.data.user.id, { app_metadata: { kweek_role: 'user' } });
+            const { error: roleError } = await admin.updateUserById(invited.data.user.id, { app_metadata: { kweek_role: 'user' } });
+            if (roleError) throw new HttpError(503, 'De uitnodigingsmail is verstuurd, maar de gebruikersrol kon niet worden ingesteld.');
         }
         return reply(200, { ok: true, invited: true, message: 'Uitnodigingsmail verstuurd.' }, session.cookies);
     }

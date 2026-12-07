@@ -41,26 +41,26 @@
 #cloud-account-name { overflow-wrap: anywhere; margin: 0 0 12px; }
 #cloud-status:empty { display: none; }
 #cloud-details { margin-top: 10px; }
-#cloud-details > summary { padding: 8px 0; font-size: 14px; }
+#cloud-details > summary { padding: 8px 0; font-size: 0.875rem; }
 #account-popup { box-sizing: border-box; width: min(420px, calc(100vw - 32px)); max-height: calc(100dvh - 32px); margin: auto; padding: 24px; border: 1px solid var(--border-color, #81938155); border-radius: 20px; background: var(--card-background, #fff); color: var(--primary-text, #20382c); overflow-y: auto; box-shadow: 0 16px 48px #0003; }
 #account-popup::backdrop { background: rgba(15, 28, 22, .45); }
 #account-popup.is-login-required::backdrop { background: var(--bg-color, #f6f7f2); }
 #account-popup [hidden] { display: none !important; }
 .account-popup-header { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 18px; }
-.account-popup-header h2 { margin: 0; font-size: 19px; }
-#account-close { background: transparent; color: inherit; border: 0; font-size: 26px; cursor: pointer; padding: 4px 8px; }
+.account-popup-header h2 { margin: 0; font-size: 1.1875rem; }
+#account-close { background: transparent; color: inherit; border: 0; font-size: 1.625rem; cursor: pointer; padding: 4px 8px; }
 #account-tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--border-color, #81938155); margin-bottom: 18px; }
 #account-tabs button { flex: 1; padding: 10px; background: transparent; color: inherit; border: 0; border-bottom: 2px solid transparent; cursor: pointer; }
 #account-tabs [aria-selected="true"] { border-bottom-color: var(--primary-color, #507254); font-weight: 700; }
 #account-popup .settings-field { margin-bottom: 12px; }
 #account-popup .settings-field input { width: 100%; box-sizing: border-box; }
-#cloud-form-title { margin: 0 0 8px; font-size: 17px; }
+#cloud-form-title { margin: 0 0 8px; font-size: 1.0625rem; }
 #cloud-form-description { margin: 0 0 16px; }
 #cloud-auth-submit { width: 100%; }
-#cloud-auth-status { font-size: 14px; margin: 0 0 12px; }
+#cloud-auth-status { font-size: 0.875rem; margin: 0 0 12px; }
 #cloud-auth-status:empty { display: none; }
 #account-popup [aria-invalid="true"] { border-color: #b54535; }
-.account-link { border: 0; background: transparent; color: inherit; font: inherit; font-size: 13px; text-decoration: underline; text-underline-offset: 3px; padding: 8px 0; cursor: pointer; }
+.account-link { border: 0; background: transparent; color: inherit; font: inherit; font-size: 0.8125rem; text-decoration: underline; text-underline-offset: 3px; padding: 8px 0; cursor: pointer; }
 .account-links { display: flex; flex-direction: column; align-items: flex-start; margin-top: 10px; }
 .account-return { display: block; margin: 14px auto 0; opacity: .85; }
 .account-choice-actions { display: flex; flex-direction: column; gap: 12px; }
@@ -75,7 +75,7 @@ html:has(#wishlist-detail-modal:not(.hidden)), body:has(#wishlist-detail-modal:n
 #wishlist-detail-modal .modal-header h3 { min-width: 0; overflow-wrap: anywhere; }
 #wishlist-detail-modal .modal-close-btn { flex: 0 0 32px; width: 32px; height: 32px; display: grid; place-items: center; }
 #wishlist-detail-modal .wishlist-modal-body { min-height: 0; overflow-y: auto; overflow-x: hidden; }
-.auto-sync-switch { display: flex; align-items: center; gap: 10px; padding: 12px 0 0; font-size: 14px; cursor: pointer; }
+.auto-sync-switch { display: flex; align-items: center; gap: 10px; padding: 12px 0 0; font-size: 0.875rem; cursor: pointer; }
 .auto-sync-switch input { width: 20px; height: 20px; accent-color: var(--primary-color, #507254); }
 #cloud-auto-note:empty { display: none; }
 #cloud-auto-choices { margin: 12px 0; }
@@ -86,27 +86,27 @@ html:has(#wishlist-detail-modal:not(.hidden)), body:has(#wishlist-detail-modal:n
 #ollama-setup[hidden] { display: none; }
 #ollama-setup > p:first-child { margin: 0 0 10px; line-height: 1.6; }
 .ollama-command { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; margin: 10px 0; min-width: 0; }
-.ollama-command input { box-sizing: border-box; width: 100%; min-width: 0; font-family: ui-monospace, Consolas, monospace; font-size: 12px; padding: 10px; border: 1px solid var(--border-color); border-radius: 8px; background: var(--card-background); color: var(--primary-text); }
+.ollama-command input { box-sizing: border-box; width: 100%; min-width: 0; font-family: ui-monospace, Consolas, monospace; font-size: 0.75rem; padding: 10px; border: 1px solid var(--border-color); border-radius: 8px; background: var(--card-background); color: var(--primary-text); }
 .ollama-command button { width: auto; }
-.ollama-copy-status { grid-column: 1 / -1; color: var(--text-muted); font-size: 12px; }
+.ollama-copy-status { grid-column: 1 / -1; color: var(--text-muted); font-size: 0.75rem; }
 .ollama-copy-status:empty { display: none; }
 .ollama-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
 .ollama-actions button { width: auto; }
 #ollama-setup a, .local-ai-help a { color: var(--accent-primary); text-underline-offset: 3px; }
-.ai-profile-note { margin: 4px 0 0; color: var(--text-muted); font-size: 11px; line-height: 1.35; }
+.ai-profile-note { margin: 4px 0 0; color: var(--text-muted); font-size: 0.6875rem; line-height: 1.35; }
 .ollama-download-details { margin: 8px 0; }
-.ollama-download-details > summary { color: var(--text-muted); cursor: pointer; font-size: 13px; }
-#ollama-setup > p:first-child a { font-size: 13px; text-transform: capitalize; text-decoration: underline; text-underline-offset: 3px; }
+.ollama-download-details > summary { color: var(--text-muted); cursor: pointer; font-size: 0.8125rem; }
+#ollama-setup > p:first-child a { font-size: 0.8125rem; text-transform: capitalize; text-decoration: underline; text-underline-offset: 3px; }
 .ollama-help-link { border: 0; padding: 4px 0; background: transparent; color: var(--accent-primary); font: inherit; text-decoration: underline; cursor: pointer; }
 .ollama-help-link:focus-visible, .ollama-command :focus-visible { outline: 3px solid var(--accent-primary); outline-offset: 3px; }
 .local-ai-help { font-size: 0.9rem; line-height: 1.5; }
 .local-ai-help h4 { margin: 22px 0 8px; }
 .local-ai-help ol, .local-ai-help ul { padding-left: 22px; }
-.local-ai-help li { font-size: 12px; margin-bottom: 10px; }
-.local-ai-help code { font-size: 12px; overflow-wrap: anywhere; }
+.local-ai-help li { font-size: 0.75rem; margin-bottom: 10px; }
+.local-ai-help code { font-size: 0.75rem; overflow-wrap: anywhere; }
 .local-ai-help figure { margin: 16px 0; }
 .local-ai-help img { display: block; width: 100%; max-width: 420px; height: auto; border: 1px solid var(--border-color); border-radius: 10px; }
-.local-ai-help figcaption { color: var(--text-muted); font-size: 12px; margin-top: 8px; }
+.local-ai-help figcaption { color: var(--text-muted); font-size: 0.75rem; margin-top: 8px; }
 @media (max-width: 420px) {
     .settings-page-header > div { min-width: 0; }
     .settings-storage-shortcut { max-width: 100%; white-space: normal; }
@@ -125,7 +125,7 @@ html:has(#wishlist-detail-modal:not(.hidden)), body:has(#wishlist-detail-modal:n
     align-items: start;
     gap: 8px;
     color: var(--primary-text);
-    font-size: 13px;
+    font-size: 0.8125rem;
     cursor: pointer;
 }
 #settings-panel .gemini-legacy-key-option input { flex: none; accent-color: var(--accent-primary); }
@@ -188,12 +188,12 @@ html:has(#wishlist-detail-modal:not(.hidden)), body:has(#wishlist-detail-modal:n
 .settings-storage-extra > summary { cursor: pointer; font-weight: 600; padding: 10px 0; }
 .settings-storage-extra[open] > summary { margin-bottom: 8px; }
 .settings-reset-action { margin-top: 20px; }
-.settings-reset-action .settings-danger-button { padding: 7px 10px; font-size: 12px; }
+.settings-reset-action .settings-danger-button { padding: 7px 10px; font-size: 0.75rem; }
 
 .settings-panel .user-delete-button {
     margin-left: auto;
     padding: 6px 10px;
-    font-size: 12px;
+    font-size: 0.75rem;
     font-weight: 600;
     color: var(--error-color, #b33b3b);
     background: transparent;
@@ -223,7 +223,7 @@ html:has(#wishlist-detail-modal:not(.hidden)), body:has(#wishlist-detail-modal:n
 }
 .user-delete-dialog h3 {
     margin: 0 0 8px;
-    font-size: 18px;
+    font-size: 1.125rem;
 }
 .user-delete-email {
     margin: 0 0 10px;
@@ -232,7 +232,7 @@ html:has(#wishlist-detail-modal:not(.hidden)), body:has(#wishlist-detail-modal:n
     border: 1px solid var(--border-color);
     background: var(--workspace-background);
     font-weight: 650;
-    font-size: 13px;
+    font-size: 0.8125rem;
     overflow-wrap: anywhere;
 }
 .user-delete-actions {
@@ -250,7 +250,7 @@ html:has(#wishlist-detail-modal:not(.hidden)), body:has(#wishlist-detail-modal:n
     background: var(--error-color, #b33b3b);
     color: #fff;
     font: inherit;
-    font-size: 13px;
+    font-size: 0.8125rem;
     font-weight: 700;
     cursor: pointer;
 }
@@ -267,7 +267,7 @@ html:has(#wishlist-detail-modal:not(.hidden)), body:has(#wishlist-detail-modal:n
 .user-management-limit-row button {
     min-height: 34px;
     padding: 6px 11px;
-    font-size: 12px;
+    font-size: 0.75rem;
 }
 .user-management-more {
     border-top: 1px solid color-mix(in srgb, var(--border-color) 70%, transparent);
@@ -275,7 +275,7 @@ html:has(#wishlist-detail-modal:not(.hidden)), body:has(#wishlist-detail-modal:n
 }
 .user-management-more > summary {
     cursor: pointer;
-    font-size: 12px;
+    font-size: 0.75rem;
     font-weight: 600;
     color: var(--secondary-text);
     list-style: none;
@@ -287,7 +287,7 @@ html:has(#wishlist-detail-modal:not(.hidden)), body:has(#wishlist-detail-modal:n
 .user-management-more > summary::-webkit-details-marker { display: none; }
 .user-management-more > summary::before {
     content: '▸';
-    font-size: 11px;
+    font-size: 0.6875rem;
     transition: transform 150ms ease;
 }
 .user-management-more[open] > summary::before {
@@ -313,7 +313,7 @@ html:has(#wishlist-detail-modal:not(.hidden)), body:has(#wishlist-detail-modal:n
 .user-create-details > summary,
 .user-list-details > summary {
     cursor: pointer;
-    font-size: 13px;
+    font-size: 0.8125rem;
     font-weight: 650;
     color: var(--primary-text);
     list-style: none;
@@ -326,7 +326,7 @@ html:has(#wishlist-detail-modal:not(.hidden)), body:has(#wishlist-detail-modal:n
 .user-create-details > summary::before,
 .user-list-details > summary::before {
     content: '▸';
-    font-size: 11px;
+    font-size: 0.6875rem;
     transition: transform 150ms ease;
 }
 .user-create-details[open] > summary::before,

@@ -1,5 +1,5 @@
 const { authenticate } = require('./lib/supabase');
-const { readBody, checkOrigin, reply, HttpError } = require('./lib/http');
+const { readBody, checkOrigin, reply, HttpError, env } = require('./lib/http');
 const photos = require('../../../photo-storage');
 const missing = error => ['404', 'NoSuchKey', 'not_found'].includes(String(error?.statusCode || error?.code));
 function storageError(error) {
@@ -32,6 +32,9 @@ async function validateSnapshotPhotos(session, payload) {
 async function handlePhotoAccess(event) {
     checkOrigin(event);
     if (event.httpMethod !== 'POST') throw new HttpError(405, 'Gebruik POST.');
+    if (env('KWEEK_CLOUD_SYNC_ENABLED') === 'false' || (env('KWEEK_CLOUD_SYNC_ENABLED') !== 'true' && env('KWEEK_LOCAL_DEV') !== 'true')) {
+        throw new HttpError(503, 'Cloudsynchronisatie is momenteel uitgeschakeld. Je tuin blijft veilig lokaal op dit apparaat bewaard.');
+    }
     if (Buffer.byteLength(event.body || '') > 16000) throw new HttpError(413, 'Deze fotoaanvraag is te groot.');
     const session = await authenticate(event);
     const body = readBody(event);

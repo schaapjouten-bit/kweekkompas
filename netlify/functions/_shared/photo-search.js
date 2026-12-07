@@ -1,5 +1,6 @@
 const { endpoint, readBody, reply, HttpError, env } = require('./lib/http');
 const { configured, authenticate, readCookies } = require('./lib/supabase');
+const { consumeUserBudget } = require('./lib/ai-budget');
 const cache = new Map();
 const filters = { all: '', plant: 'plant', flower: 'flower', leaf: 'leaf', fruit: 'fruit', seeds: 'seeds' };
 const translations = {
@@ -83,13 +84,16 @@ exports.handler = endpoint(async event => {
     const cacheKey = JSON.stringify([source,term,page]);
     let result = cache.get(cacheKey);
     if (!result || result.until < Date.now()) {
-        const sources = source === 'both' ? ['unsplash','commons'] : [source];
-        const results = await Promise.allSettled(sources.map(name => name === 'unsplash' ? unsplash(term,page) : commons(term,page)));
-        const photos = [], unavailable = []; let hasMore = false;
-        results.forEach((entry,i) => { if (entry.status === 'fulfilled') { photos.push(...entry.value.photos); hasMore ||= entry.value.hasMore; } else unavailable.push(sources[i] === 'unsplash' ? 'Unsplash' : 'Wikimedia Commons'); });
-        if (unavailable.length === sources.length) throw new HttpError(503, 'Fotozoeken is tijdelijk niet beschikbaar. Probeer het later opnieuw.');
-        result = { photos, hasMore, unavailable, until:Date.now()+600000 };
-        if (!unavailable.length) { if (cache.size >= 100) cache.delete(cache.keys().next().value); cache.set(cacheKey,result); }
+        result = await consumeUserBudget(session, async () => {
+            const sources = source === 'both' ? ['unsplash','commons'] : [source];
+            const results = await Promise.allSettled(sources.map(name => name === 'unsplash' ? unsplash(term,page) : commons(term,page)));
+            const photos = [], unavailable = []; let hasMore = false;
+            results.forEach((entry,i) => { if (entry.status === 'fulfilled') { photos.push(...entry.value.photos); hasMore ||= entry.value.hasMore; } else unavailable.push(sources[i] === 'unsplash' ? 'Unsplash' : 'Wikimedia Commons'); });
+            if (unavailable.length === sources.length) throw new HttpError(503, 'Fotozoeken is tijdelijk niet beschikbaar. Probeer het later opnieuw.');
+            const fresh = { photos, hasMore, unavailable, until:Date.now()+600000 };
+            if (!unavailable.length) { if (cache.size >= 100) cache.delete(cache.keys().next().value); cache.set(cacheKey,fresh); }
+            return fresh;
+        });
     }
     return reply(200, { photos:result.photos, totalPages:result.hasMore ? page+1 : page, unavailable:result.unavailable }, session.cookies);
 });

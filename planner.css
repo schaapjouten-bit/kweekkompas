@@ -51,7 +51,7 @@
 }
 
 .month-icon {
-  font-size: 28px;
+  font-size: 1.75rem;
   margin-bottom: 12px;
   opacity: 0.8;
   transition: transform 0.3s ease;
@@ -62,7 +62,7 @@
 }
 
 .month-name {
-  font-size: 19px;
+  font-size: 1.1875rem;
   font-weight: 800;
   color: var(--text-main);
   margin-bottom: 4px;
@@ -73,7 +73,7 @@
   align-items: center;
   gap: 5px;
   margin-top: auto;
-  font-size: 13px;
+  font-size: 0.8125rem;
   font-weight: 700;
   color: var(--primary-color);
   background: rgba(76, 175, 80, 0.1);
@@ -90,7 +90,7 @@
 }
 
 .month-count {
-  font-size: 13px;
+  font-size: 0.8125rem;
   font-weight: 600;
   color: var(--text-muted);
   margin-top: auto;
@@ -103,7 +103,7 @@
   right: 12px;
   background: var(--primary-color);
   color: white;
-  font-size: 10px;
+  font-size: 0.625rem;
   font-weight: 800;
   padding: 4px 10px;
   border-radius: 12px;
@@ -147,7 +147,7 @@
   height: auto;
   padding: 7px 12px;
   border-radius: 8px;
-  font-size: 13px;
+  font-size: 0.8125rem;
   font-weight: 600;
   white-space: nowrap;
 }
@@ -163,12 +163,12 @@
 }
 
 .context-icon {
-  font-size: 14px;
+  font-size: 0.875rem;
   opacity: 0.9;
 }
 
 .context-text {
-  font-size: 13px;
+  font-size: 0.8125rem;
   color: var(--text-main);
   letter-spacing: -0.1px;
 }
@@ -187,7 +187,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 10px;
+  font-size: 0.625rem;
   color: var(--text-muted);
   cursor: pointer;
   transition: all 0.2s ease;

@@ -1271,8 +1271,142 @@
             renderAccountSettings(panel);
         }
     }
+    let cachedAbout = null;
+    function applyAboutToPanel(panel, about) {
+        if (!about || !panel?.isConnected) return;
+        const body = panel.querySelector('#settings-about-body');
+        const version = panel.querySelector('#settings-about-version');
+        if (body && typeof about.text === 'string' && about.text.trim()) {
+            const paragraphs = about.text.trim().split(/\n\s*\n/).map(p => p.trim()).filter(Boolean);
+            body.replaceChildren(...paragraphs.map(line => {
+                const p = document.createElement('p');
+                p.textContent = line;
+                return p;
+            }));
+        }
+        if (version && typeof about.version === 'string' && about.version.trim()) {
+            version.textContent = about.version.trim();
+        }
+    }
+    function currentAboutFromPanel(panel) {
+        const body = panel.querySelector('#settings-about-body');
+        const version = panel.querySelector('#settings-about-version');
+        const paragraphs = body ? [...body.querySelectorAll('p')].map(p => p.textContent.trim()).filter(Boolean) : [];
+        return { text: paragraphs.join('\n\n'), version: version?.textContent.trim() || '' };
+    }
+    function mountAboutSection(panel) {
+        const section = panel.querySelector('#settings-section-about');
+        if (!section) return;
+        if (cachedAbout) applyAboutToPanel(panel, cachedAbout);
+        void request('site-content').then(data => {
+            if (data?.about) {
+                cachedAbout = data.about;
+                applyAboutToPanel(panel, cachedAbout);
+            }
+        }).catch(() => {});
+
+        const adminHost = panel.querySelector('#settings-about-admin');
+        if (!adminHost || !isAdmin()) return;
+        adminHost.hidden = false;
+        adminHost.replaceChildren();
+
+        const editBtn = document.createElement('button');
+        editBtn.type = 'button';
+        editBtn.id = 'about-edit-toggle';
+        editBtn.className = 'settings-secondary-button';
+        editBtn.textContent = 'Tekst bewerken';
+
+        const form = document.createElement('form');
+        form.id = 'about-edit-form';
+        form.className = 'service-form';
+        form.hidden = true;
+
+        const textLabel = document.createElement('label');
+        textLabel.className = 'settings-field';
+        const textSpan = document.createElement('span');
+        textSpan.textContent = 'Tekst (gebruik een lege regel tussen alinea’s)';
+        const textarea = document.createElement('textarea');
+        textarea.id = 'about-edit-text';
+        textarea.rows = 6;
+        textarea.maxLength = 4000;
+        textarea.required = true;
+        textLabel.append(textSpan, textarea);
+
+        const verLabel = document.createElement('label');
+        verLabel.className = 'settings-field';
+        const verSpan = document.createElement('span');
+        verSpan.textContent = 'Versielabel';
+        const verInput = document.createElement('input');
+        verInput.id = 'about-edit-version';
+        verInput.type = 'text';
+        verInput.maxLength = 40;
+        verInput.required = true;
+        verLabel.append(verSpan, verInput);
+
+        const status = document.createElement('p');
+        status.id = 'about-edit-status';
+        status.className = 'service-status';
+        status.setAttribute('role', 'status');
+
+        const actions = document.createElement('div');
+        actions.className = 'service-actions';
+        const saveBtn = document.createElement('button');
+        saveBtn.type = 'submit';
+        saveBtn.className = 'settings-primary-button';
+        saveBtn.textContent = 'Opslaan';
+        const cancelBtn = document.createElement('button');
+        cancelBtn.type = 'button';
+        cancelBtn.className = 'settings-secondary-button';
+        cancelBtn.textContent = 'Annuleren';
+        actions.append(saveBtn, cancelBtn);
+
+        form.append(textLabel, verLabel, status, actions);
+        adminHost.append(editBtn, form);
+
+        editBtn.onclick = () => {
+            const current = cachedAbout || currentAboutFromPanel(panel);
+            textarea.value = current.text;
+            verInput.value = current.version;
+            status.textContent = '';
+            form.hidden = false;
+            editBtn.hidden = true;
+            textarea.focus();
+        };
+        cancelBtn.onclick = () => {
+            form.hidden = true;
+            editBtn.hidden = false;
+            status.textContent = '';
+        };
+        form.onsubmit = async event => {
+            event.preventDefault();
+            saveBtn.disabled = cancelBtn.disabled = true;
+            status.textContent = 'Opslaan…';
+            try {
+                const res = await request('site-content', { text: textarea.value.trim(), version: verInput.value.trim() });
+                if (res?.about) {
+                    cachedAbout = res.about;
+                    applyAboutToPanel(panel, cachedAbout);
+                }
+                form.hidden = true;
+                editBtn.hidden = false;
+                status.textContent = '';
+                const done = document.createElement('span');
+                done.className = 'service-note';
+                done.textContent = 'Opgeslagen voor alle gebruikers.';
+                adminHost.querySelector('.about-saved-note')?.remove();
+                done.classList.add('about-saved-note');
+                adminHost.append(done);
+            } catch (error) {
+                status.textContent = error.message || 'Opslaan is niet gelukt.';
+            } finally {
+                saveBtn.disabled = cancelBtn.disabled = false;
+            }
+        };
+    }
+
     async function mount(panel) {
         readPreferences();
+        mountAboutSection(panel);
         if (!isAdmin()) {
             const changePassword = panel.querySelector('#account-change-password');
             if (changePassword) changePassword.onsubmit = async event => {

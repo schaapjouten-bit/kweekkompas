@@ -1,4 +1,4 @@
-const { endpoint, readBody, reply, HttpError } = require('./lib/http');
+const { endpoint, readBody, reply, HttpError, env } = require('./lib/http');
 const { authenticate } = require('./lib/supabase');
 const cloudData = require('../../../cloud-data');
 const { validateSnapshotPhotos } = require('./photos');
@@ -10,6 +10,9 @@ function checkStorage(error, message) {
 }
 exports.handler = endpoint(async event => {
     if (!['GET', 'POST'].includes(event.httpMethod)) throw new HttpError(405, 'Gebruik GET of POST.');
+    if (env('KWEEK_CLOUD_SYNC_ENABLED') === 'false' || (env('KWEEK_CLOUD_SYNC_ENABLED') !== 'true' && env('KWEEK_LOCAL_DEV') !== 'true')) {
+        throw new HttpError(503, 'Cloudsynchronisatie is momenteel uitgeschakeld. Je tuin blijft veilig lokaal op dit apparaat bewaard.');
+    }
     const session = await authenticate(event);
     if (event.httpMethod === 'GET') {
         const { data, error } = await session.db.from('kweekkompas_snapshots').select('payload, revision, updated_at').eq('user_id', session.user.id).maybeSingle();
