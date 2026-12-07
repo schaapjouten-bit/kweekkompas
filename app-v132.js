@@ -2770,12 +2770,22 @@ async function startKweekApp() {
 
     const seedGroupFilterSelect = document.getElementById('seed-group-filters');
     function syncSeedGroupSelectOptions() {
-        if (!seedGroupFilterSelect) return;
-        seedGroupFilterSelect.replaceChildren(new Option('Alle groepen', ''));
-        for (const group of seedGroups) {
-            seedGroupFilterSelect.append(new Option(group.label, group.id));
+        if (seedGroupFilterSelect) {
+            seedGroupFilterSelect.replaceChildren(new Option('Alle groepen', ''));
+            for (const group of seedGroups) {
+                seedGroupFilterSelect.append(new Option(group.label, group.id));
+            }
+            seedGroupFilterSelect.value = seedGroups.some(group => group.id === activeSeedGroup) ? activeSeedGroup : '';
         }
-        seedGroupFilterSelect.value = seedGroups.some(group => group.id === activeSeedGroup) ? activeSeedGroup : '';
+        const formGroupSelect = document.getElementById('seed-group');
+        if (formGroupSelect) {
+            const current = formGroupSelect.value;
+            formGroupSelect.replaceChildren(new Option('Geen groep', ''));
+            for (const group of seedGroups) {
+                formGroupSelect.append(new Option(group.label, group.id));
+            }
+            formGroupSelect.value = seedGroups.some(group => group.id === current) ? current : '';
+        }
     }
     syncSeedGroupSelectOptions();
     if (seedGroupFilterSelect) {
@@ -2800,6 +2810,8 @@ async function startKweekApp() {
         syncSeedGroupSelectOptions();
         for (const { select } of seedGroupRows) select.append(new Option(group.label, group.id));
         renderSeedGroupManagement();
+        seedGroupShowAll.checked = true;
+        updateSeedGroupReviewVisibility();
         seedGroupFeedback.textContent = 'Groep toegevoegd. Je kunt nu zaden indelen.';
     });
 
@@ -3381,6 +3393,7 @@ async function startKweekApp() {
 
     const inputNaam = document.getElementById('naam');
     const inputType = document.getElementById('type');
+    const inputSeedGroup = document.getElementById('seed-group');
     const inputStandplaats = document.getElementById('standplaats');
     const inputWater = document.getElementById('water');
     const inputBuitenteeltNl = document.getElementById('buitenteelt-nl');
@@ -3611,7 +3624,7 @@ async function startKweekApp() {
             ervaringen: inputErvaringen?.value.trim() || '',
             images: safeImages,
             tags: selectedTags,
-            ...(existing?.seedGroup !== undefined ? { seedGroup: existing.seedGroup } : {}),
+            seedGroup: inputSeedGroup ? inputSeedGroup.value : (existing?.seedGroup || ''),
             isPerennial: inputStatus?.value === 'Meerjarig' || (existing?.isPerennial === true && !selectedTags.includes('Eenjarig')),
             featuredImageUrl: safeFeaturedImage,
             ...(pendingCardImageCrop && pendingCardImageCropSource === safeFeaturedImage ? { cardImageCrop: { ...pendingCardImageCrop } } : {}),
@@ -4557,6 +4570,8 @@ async function startKweekApp() {
             inputType.dataset.userChanged = seed.type ? 'true' : '';
             delete inputType.dataset.aiFilled;
         }
+        syncSeedGroupSelectOptions();
+        if (inputSeedGroup) inputSeedGroup.value = seed.seedGroup || '';
         if (inputStandplaats) {
             inputStandplaats.value = seed.standplaats;
             inputStandplaats.dataset.userChanged = seed.standplaats ? 'true' : '';
