@@ -125,6 +125,12 @@ test('createStaticGardenZip builds valid zip with overview, detail viewer, robot
     assert.match(html, /id="view-overview"/);
     assert.match(html, /id="view-detail"/);
     assert.match(html, /id="lightbox"/);
+    assert.match(html, /id="search-input"/);
+    assert.match(html, /id="filter-category"/);
+    assert.match(html, /id="filter-group"/);
+    assert.doesNotMatch(html, /id="filter-standplaats"/);
+    assert.doesNotMatch(html, /id="filter-status"/);
+    assert.doesNotMatch(html, /data-quick="favorites"|Deze maand zaaien/);
 
     const data = JSON.parse(decoder.decode(entries.get('data.json')));
     assert.equal(data.seedCount, 1);

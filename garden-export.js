@@ -347,23 +347,14 @@
           <div class="search-wrap">
             <input id="search-input" type="search" placeholder="Zoek op naam, botanische naam, tag of notitie…" autocomplete="off" aria-label="Zoek in zaden">
           </div>
-          <div class="chip-row" role="group" aria-label="Snelfilters">
-            <button type="button" class="chip active" data-quick="all" aria-pressed="true">Alles</button>
-            <button type="button" class="chip" data-quick="favorites" aria-pressed="false" hidden>Favorieten</button>
-            <button type="button" class="chip" data-quick="season" aria-pressed="false">Deze maand zaaien</button>
-          </div>
           <div class="filter-row">
             <label class="filter-field">
-              <span>Type</span>
-              <select id="filter-type"><option value="">Alle types</option></select>
+              <span>Categorie</span>
+              <select id="filter-category"><option value="">Alle categorieën</option></select>
             </label>
             <label class="filter-field">
-              <span>Standplaats</span>
-              <select id="filter-standplaats"><option value="">Alle standplaatsen</option></select>
-            </label>
-            <label class="filter-field">
-              <span>Status</span>
-              <select id="filter-status"><option value="">Alle statussen</option></select>
+              <span>Groep</span>
+              <select id="filter-group"><option value="">Alle groepen</option></select>
             </label>
             <button id="btn-reset-filters" type="button" class="btn-secondary" hidden>Filters wissen</button>
           </div>
@@ -1104,9 +1095,22 @@ body {
   let allSeeds = [];
   let filteredSeeds = [];
   let activeSlug = null;
-  let quickFilter = 'all';
   let lightboxImages = [];
   let lightboxIndex = 0;
+
+  const GROUP_LABELS = {
+    zonnebloemen: 'Zonnebloemen',
+    tomaten: 'Tomaten',
+    'komkommer-augurk': 'Komkommer & augurk'
+  };
+
+  function resolveGroupLabel(seed) {
+    const raw = text(seed.seedGroup || seed.group).trim();
+    if (!raw) return '';
+    if (Object.hasOwn(GROUP_LABELS, raw)) return GROUP_LABELS[raw];
+    if (raw.startsWith('custom:')) return raw.slice(7).trim();
+    return raw;
+  }
 
   const $ = id => document.getElementById(id);
   const text = v => (v === null || v === undefined ? '' : String(v));
@@ -1189,17 +1193,12 @@ body {
 
   function applyFilters() {
     const q = $('search-input').value.trim().toLowerCase();
-    const typeVal = $('filter-type').value;
-    const standVal = $('filter-standplaats').value;
-    const statusVal = $('filter-status').value;
-    const currentMonth = new Date().getMonth();
+    const categoryVal = $('filter-category').value;
+    const groupVal = $('filter-group').value;
 
     filteredSeeds = allSeeds.filter(seed => {
-      if (quickFilter === 'favorites' && !seed.isFavorite) return false;
-      if (quickFilter === 'season' && !getSowingMonths(seed).has(currentMonth)) return false;
-      if (typeVal && text(seed.type) !== typeVal) return false;
-      if (standVal && text(seed.standplaats) !== standVal) return false;
-      if (statusVal && text(seed.status) !== statusVal) return false;
+      if (categoryVal && text(seed.type) !== categoryVal) return false;
+      if (groupVal && resolveGroupLabel(seed) !== groupVal) return false;
       if (q) {
         const hay = [
           seed.naam,
@@ -1215,7 +1214,7 @@ body {
       return true;
     });
 
-    const isFiltered = Boolean(q || typeVal || standVal || statusVal || quickFilter !== 'all');
+    const isFiltered = Boolean(q || categoryVal || groupVal);
     $('btn-reset-filters').hidden = !isFiltered;
     $('overview-count').textContent = \`\${filteredSeeds.length} van \${allSeeds.length} zaden\`;
     renderGrid();
@@ -1556,42 +1555,17 @@ body {
       document.title = $('garden-title').textContent;
       $('garden-subtitle').textContent = \`\${allSeeds.length} zaden in deze tuin\`;
 
-      const hasFavs = allSeeds.some(s => s.isFavorite);
-      const favBtn = document.querySelector('[data-quick="favorites"]');
-      if (favBtn) favBtn.hidden = !hasFavs;
-
-      populateSelect($('filter-type'), allSeeds.map(s => s.type), 'Alle types');
-      populateSelect($('filter-standplaats'), allSeeds.map(s => s.standplaats), 'Alle standplaatsen');
-      populateSelect($('filter-status'), allSeeds.map(s => s.status), 'Alle statussen');
+      populateSelect($('filter-category'), allSeeds.map(s => s.type), 'Alle categorieën');
+      populateSelect($('filter-group'), allSeeds.map(resolveGroupLabel), 'Alle groepen');
 
       $('search-input').addEventListener('input', applyFilters);
-      $('filter-type').addEventListener('change', applyFilters);
-      $('filter-standplaats').addEventListener('change', applyFilters);
-      $('filter-status').addEventListener('change', applyFilters);
-
-      document.querySelectorAll('[data-quick]').forEach(btn => {
-        btn.addEventListener('click', () => {
-          quickFilter = btn.dataset.quick;
-          document.querySelectorAll('[data-quick]').forEach(b => {
-            const active = b === btn;
-            b.classList.toggle('active', active);
-            b.setAttribute('aria-pressed', String(active));
-          });
-          applyFilters();
-        });
-      });
+      $('filter-category').addEventListener('change', applyFilters);
+      $('filter-group').addEventListener('change', applyFilters);
 
       $('btn-reset-filters').addEventListener('click', () => {
         $('search-input').value = '';
-        $('filter-type').value = '';
-        $('filter-standplaats').value = '';
-        $('filter-status').value = '';
-        quickFilter = 'all';
-        document.querySelectorAll('[data-quick]').forEach(b => {
-          const active = b.dataset.quick === 'all';
-          b.classList.toggle('active', active);
-          b.setAttribute('aria-pressed', String(active));
-        });
+        $('filter-category').value = '';
+        $('filter-group').value = '';
         applyFilters();
       });
 
