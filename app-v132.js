@@ -6736,6 +6736,68 @@ async function startKweekApp() {
         fileUpload.onchange = (e) => handleFiles(e.target.files);
     }
 
+    if (dropzoneWide && window.KweekScope?.role === 'admin') {
+        const cardButton = document.createElement('button');
+        cardButton.type = 'button';
+        cardButton.className = 'btn-secondary';
+        cardButton.textContent = 'Plantenkaart';
+        dropzoneWide.before(cardButton);
+        cardButton.onclick = async () => {
+            const name = inputNaam.value.trim();
+            if (!name) { inputNaam.focus(); showToast('Vul eerst de plantnaam in.'); return; }
+            const gallery = pendingImages;
+            const dialog = document.createElement('dialog');
+            dialog.style.cssText = 'max-width:min(94vw,520px);border:0;border-radius:16px;padding:18px;color:inherit;background:var(--bg-card,white)';
+            dialog.innerHTML = '<p role="status">Luna maakt je plantenkaart… Dit kan enkele minuten duren.</p>' +
+                '<img hidden style="max-width:100%;max-height:65vh" alt="Voorbeeld plantenkaart">' +
+                '<div><button type="button" class="btn-primary" hidden>Toevoegen</button> ' +
+                '<button type="button" class="btn-secondary">Sluiten</button></div>';
+            const [add, close] = dialog.querySelectorAll('button');
+            const status = dialog.querySelector('p');
+            const preview = dialog.querySelector('img');
+            document.body.append(dialog);
+            dialog.onclose = () => { dialog.remove(); cardButton.disabled = false; };
+            close.onclick = () => dialog.close();
+            dialog.showModal();
+            cardButton.disabled = true;
+            try {
+                let payload = { name };
+                const deadline = Date.now() + 360000;
+                while (dialog.open && Date.now() < deadline) {
+                    const response = await fetch('/api/plant-card', {
+                        method: 'POST', headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(payload), signal: AbortSignal.timeout(35000)
+                    });
+                    const data = await response.json();
+                    if (!response.ok) throw new Error(data.error || 'Plantenkaart maken mislukt.');
+                    if (response.status === 202 && data.id && data.ticket) {
+                        payload = { id: data.id, ticket: data.ticket };
+                        await new Promise(resolve => setTimeout(resolve, 4000));
+                        continue;
+                    }
+                    if (!data.image) throw new Error('Geen afbeelding ontvangen.');
+                    const url = safeWishlistImageUrl(await window.KweekPhotoStorage.processDataURL('data:image/jpeg;base64,' + data.image, true));
+                    if (!url) throw new Error('De kaart kon niet worden geladen.');
+                    status.textContent = 'Controleer de tekst en illustraties voor je de kaart toevoegt.';
+                    preview.src = url;
+                    preview.hidden = add.hidden = false;
+                    add.onclick = () => {
+                        dialog.close();
+                        if (gallery !== pendingImages || viewAdd.classList.contains('hidden') || inputNaam.value.trim() !== name)
+                            return showToast('Het formulier is gewijzigd. Kaart niet toegevoegd.');
+                        if (!gallery.some(item => item.url === url)) gallery.push({ url, source: 'upload' });
+                        if (!inputNaam.dataset.featuredUrl) inputNaam.dataset.featuredUrl = url;
+                        renderUnifiedGallery(url);
+                    };
+                    return;
+                }
+                status.textContent = 'De kaart is niet op tijd ontvangen.';
+            } catch (error) {
+                status.textContent = error.message || 'Plantenkaart maken mislukt.';
+            }
+        };
+    }
+
     function handleFiles(files) {
         Array.from(files).forEach(file => {
             const reader = new FileReader();
